@@ -58,14 +58,96 @@
         showAdminDashboard();
       }
 
+      function formatHanChotForInput(val) {
+        if (window.TournamentRules && typeof window.TournamentRules.formatDateTimeDDMMYYYY === 'function') {
+          return window.TournamentRules.formatDateTimeDDMMYYYY(val);
+        }
+        return val || '';
+      }
+
+      function formatNowVietnam() {
+        if (window.TournamentRules && typeof window.TournamentRules.formatDateTimeDDMMYYYY === 'function') {
+          return window.TournamentRules.formatDateTimeDDMMYYYY(new Date());
+        }
+        return new Date().toLocaleString('vi-VN');
+      }
+
+      function renderDieuLeConfigUI() {
+        var dl = (appConfig && appConfig.dieuLe) ? appConfig.dieuLe : {};
+        var titleInp = document.getElementById('cfgDieuLeTitle');
+        var urlInp = document.getElementById('cfgDieuLeUrl');
+        var statusEl = document.getElementById('cfgDieuLeStatus');
+        var prevBtn = document.getElementById('cfgDieuLePreviewBtn');
+        var clearBtn = document.getElementById('cfgDieuLeClearBtn');
+        if (titleInp) titleInp.value = dl.title || '';
+        if (urlInp) urlInp.value = dl.url || '';
+        var hasFile = !!(dl.dataUrl || dl.url);
+        if (statusEl) {
+          if (dl.dataUrl) {
+            statusEl.innerHTML = '<span class="text-emerald-800 font-semibold">✅ Đã tải lên tệp: ' + (dl.fileName || 'dieu-le') + '</span>' + (dl.updatedAt ? ' <span class="text-zinc-500">(' + dl.updatedAt + ')</span>' : '');
+          } else if (dl.url) {
+            statusEl.innerHTML = '<span class="text-emerald-800 font-semibold">🔗 Đang gắn link Điều lệ trực tuyến</span>';
+          } else {
+            statusEl.textContent = 'Chưa đính kèm file điều lệ.';
+          }
+        }
+        if (prevBtn) prevBtn.classList.toggle('hidden', !hasFile);
+        if (clearBtn) clearBtn.classList.toggle('hidden', !hasFile);
+      }
+
+      function handleTournamentDieuLeUpload(event) {
+        var file = event && event.target && event.target.files ? event.target.files[0] : null;
+        if (!file) return;
+        if (file.size > 2.5 * 1024 * 1024) {
+          showToast('Tệp Điều lệ vượt quá 2.5 MB. Hãy nén nhẹ hơn hoặc dán link Google Drive ở ô bên cạnh!', 'error');
+          event.target.value = '';
+          return;
+        }
+        var reader = new FileReader();
+        reader.onload = function(e) {
+          if (!appConfig.dieuLe) appConfig.dieuLe = {};
+          var titleInp = document.getElementById('cfgDieuLeTitle');
+          var defaultTitle = (titleInp && titleInp.value.trim()) ? titleInp.value.trim() : ('Điều Lệ - ' + (appConfig.tenGiai || 'Giải Đấu').replace(/\r?\n/g, ' '));
+          appConfig.dieuLe.title = defaultTitle;
+          appConfig.dieuLe.fileName = file.name;
+          appConfig.dieuLe.fileType = file.type || '';
+          appConfig.dieuLe.dataUrl = e.target.result;
+          appConfig.dieuLe.updatedAt = formatNowVietnam();
+          saveAppConfig(appConfig);
+          renderDieuLeConfigUI();
+          applyConfigToUI();
+          showToast('Đã tải lên Điều lệ "' + file.name + '"!', 'success');
+        };
+        reader.readAsDataURL(file);
+        event.target.value = '';
+      }
+
+      function clearTournamentDieuLe() {
+        var backupDieuLe = appConfig.dieuLe ? JSON.parse(JSON.stringify(appConfig.dieuLe)) : null;
+        delete appConfig.dieuLe;
+        saveAppConfig(appConfig);
+        renderDieuLeConfigUI();
+        applyConfigToUI();
+        if (typeof triggerUndoToast === 'function') {
+          triggerUndoToast('Đã gỡ file Điều lệ giải đấu', function() {
+            if (backupDieuLe) appConfig.dieuLe = backupDieuLe;
+            saveAppConfig(appConfig);
+            renderDieuLeConfigUI();
+            applyConfigToUI();
+            showToast('Đã khôi phục Điều lệ giải!', 'success');
+          });
+        }
+      }
+
       function showAdminDashboard() {
         document.getElementById('cfgTenGiai').value = appConfig.tenGiai;
         document.getElementById('cfgChuDe').value = appConfig.chuDe || '';
         document.getElementById('cfgKhaiMac').value = appConfig.ngayKhaiMac;
         document.getElementById('cfgDiaDiem').value = appConfig.diaDiem;
-        document.getElementById('cfgHanChot').value = appConfig.hanChot;
+        document.getElementById('cfgHanChot').value = formatHanChotForInput(appConfig.hanChot);
         document.getElementById('cfgHotline').value = appConfig.hotline;
         document.getElementById('cfgScriptUrl').value = appConfig.scriptUrl || '';
+        renderDieuLeConfigUI();
 
         switchAdminTab('TAB_INFO');
         renderAdminBanners();
@@ -286,12 +368,35 @@
       }
 
       function saveGeneralConfig() {
+        var rawHanChot = document.getElementById('cfgHanChot').value.trim();
+        var parsedIso = (window.TournamentRules && typeof window.TournamentRules.parseVietnamDateTimeToIso === 'function')
+          ? window.TournamentRules.parseVietnamDateTimeToIso(rawHanChot)
+          : rawHanChot;
+        if (!parsedIso) {
+          showToast('Hạn chót đăng ký chưa đúng định dạng dd/mm/yyyy HH:mm (VD: 30/12/2026 23:59)!', 'error');
+          document.getElementById('cfgHanChot').focus();
+          return;
+        }
+
         appConfig.tenGiai = document.getElementById('cfgTenGiai').value.trim();
         appConfig.chuDe = document.getElementById('cfgChuDe').value.trim();
-        appConfig.ngayKhaiMac = document.getElementById('cfgKhaiMac').value.trim();
+        appConfig.ngayKhaiMac = document.getElementById('cfgKhaiMac').value.replace(/\r\n/g, '\n').trim();
         appConfig.diaDiem = document.getElementById('cfgDiaDiem').value.trim();
-        appConfig.hanChot = document.getElementById('cfgHanChot').value;
+        appConfig.hanChot = parsedIso;
+        document.getElementById('cfgHanChot').value = formatHanChotForInput(parsedIso);
         appConfig.hotline = document.getElementById('cfgHotline').value.trim();
+
+        var dlTitle = document.getElementById('cfgDieuLeTitle') ? document.getElementById('cfgDieuLeTitle').value.trim() : '';
+        var dlUrl = document.getElementById('cfgDieuLeUrl') ? document.getElementById('cfgDieuLeUrl').value.trim() : '';
+        if (dlUrl || (appConfig.dieuLe && appConfig.dieuLe.dataUrl)) {
+          if (!appConfig.dieuLe) appConfig.dieuLe = {};
+          appConfig.dieuLe.title = dlTitle || appConfig.dieuLe.title || ('Điều Lệ - ' + appConfig.tenGiai.replace(/\r?\n/g, ' '));
+          appConfig.dieuLe.url = dlUrl;
+          if (!appConfig.dieuLe.updatedAt) appConfig.dieuLe.updatedAt = formatNowVietnam();
+        } else if (!dlUrl && appConfig.dieuLe && !appConfig.dieuLe.dataUrl) {
+          delete appConfig.dieuLe;
+        }
+        renderDieuLeConfigUI();
 
         // Thu thập banner titles từ inputs, bảo toàn dữ liệu ảnh gốc
         var titleInputs = document.querySelectorAll('#adminBannersList input[data-field="title"]');
@@ -728,19 +833,26 @@
           desc: 'Khởi tạo giải đấu mới ngay trong trình duyệt. Sau khi tạo, bạn có thể tùy chỉnh môn và xuất bản lên GitHub.',
           label: 'Tên Giải Đấu Mới (*):',
           defaultValue: 'GIẢI THỂ THAO PHƯỜNG TÂN KHAI NĂM 2026',
-          extraLabel: 'Hạn chót đăng ký:',
-          extraDefaultValue: '2026-12-30T23:59',
+          extraLabel: 'Hạn chót đăng ký (dd/mm/yyyy HH:mm):',
+          extraDefaultValue: '30/12/2026 23:59',
           submitLabel: 'Tạo Giải Đấu Mới',
           onSubmit: function(name, deadline) {
             name = (name || '').trim();
             if (!name) return false;
+            var parsedDeadline = (window.TournamentRules && typeof window.TournamentRules.parseVietnamDateTimeToIso === 'function')
+              ? window.TournamentRules.parseVietnamDateTimeToIso(deadline)
+              : deadline;
+            if (deadline && !parsedDeadline) {
+              showToast('Hạn chót chưa đúng định dạng dd/mm/yyyy HH:mm (VD: 30/12/2026 23:59)!', 'error');
+              return false;
+            }
             var slug = slugify(name);
             var prevConfig = JSON.parse(JSON.stringify(appConfig));
             var newConfig = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
             newConfig.id = slug;
             newConfig.slug = slug;
             newConfig.tenGiai = name;
-            if (deadline) newConfig.hanChot = deadline;
+            if (parsedDeadline) newConfig.hanChot = parsedDeadline;
             newConfig.chuDe = 'CỔNG TIẾP NHẬN HỒ SƠ ĐĂNG KÝ VẬN ĐỘNG VIÊN TRỰC TUYẾN';
             newConfig.scriptUrl = prevConfig.scriptUrl || '';
             newConfig.githubRepo = prevConfig.githubRepo || localStorage.getItem('sport_portal_gh_repo') || '';
@@ -752,13 +864,14 @@
 
             document.getElementById('cfgTenGiai').value = appConfig.tenGiai;
             document.getElementById('cfgChuDe').value = appConfig.chuDe;
-            document.getElementById('cfgHanChot').value = appConfig.hanChot;
+            document.getElementById('cfgHanChot').value = formatHanChotForInput(appConfig.hanChot);
             document.getElementById('cfgTournamentSlug').value = slug;
             document.getElementById('syncCurrentTournTitle').textContent = name;
+            renderDieuLeConfigUI();
 
             applyConfigToUI();
             switchAdminTab('TAB_INFO');
-            showToast('Đã khởi tạo giải mới: "' + name + '"!', 'success');
+            showToast('Đã khởi tạo giải mới: "' + name + '"! Hãy kiểm tra thông số và Upload Điều Lệ nếu cần.', 'success');
           }
         });
       }
@@ -821,7 +934,7 @@
             truongDoan: 'Ban Tổ Chức',
             sdt: appConfig.hotline || '0984.724.131',
             ghiChu: 'Dữ liệu kiểm tra đồng bộ tự động từ BTC Portal',
-            time: new Date().toLocaleString('vi-VN'),
+            time: formatNowVietnam(),
             athletes: [
               { hoTen: 'VĐV Thử Nghiệm 1', namSinh: '2000', gioiTinh: 'Nam', vaiTro: 'Đội trưởng', soAo: '10' }
             ]
@@ -932,6 +1045,8 @@
           `;
           tbody.appendChild(tr);
         });
+        if (typeof window.renderBarChart === 'function') window.renderBarChart();
+        if (typeof window.renderDonutChart === 'function') window.renderDonutChart();
       }
 
       function toggleSportStatus(sportId) {
@@ -947,6 +1062,8 @@
           renderSportsGrid(currentCategory);
           updateTopStats();
           renderOngoingShowcase();
+          if (typeof renderBarChart === 'function') renderBarChart();
+          if (typeof renderDonutChart === 'function') renderDonutChart();
         }
       }
 
@@ -960,6 +1077,8 @@
         renderSportsGrid(currentCategory);
         updateTopStats();
         renderOngoingShowcase();
+        if (typeof renderBarChart === 'function') renderBarChart();
+        if (typeof renderDonutChart === 'function') renderDonutChart();
         triggerUndoToast('Đã xóa môn "' + backupSport.name + '"', function() {
           appConfig.sports.splice(idx, 0, backupSport);
           saveAppConfig(appConfig);
@@ -967,6 +1086,8 @@
           renderSportsGrid(currentCategory);
           updateTopStats();
           renderOngoingShowcase();
+          if (typeof renderBarChart === 'function') renderBarChart();
+          if (typeof renderDonutChart === 'function') renderDonutChart();
           showToast('Đã khôi phục môn "' + backupSport.name + '"', 'success');
         });
       }
@@ -1142,6 +1263,8 @@
         renderSportsGrid(currentCategory);
         updateTopStats();
         renderOngoingShowcase();
+        if (typeof renderBarChart === 'function') renderBarChart();
+        if (typeof renderDonutChart === 'function') renderDonutChart();
       }
 
       // ---------------------------------------------------------
@@ -1238,6 +1361,9 @@
           `;
           tbody.appendChild(tr);
         });
+        if (typeof window.applyAdminPagination === 'function') window.applyAdminPagination();
+        if (typeof window.renderBarChart === 'function') window.renderBarChart();
+        if (typeof window.renderDonutChart === 'function') window.renderDonutChart();
       }
 
       function approveRegistration(code) {
@@ -3933,7 +4059,7 @@
         var isApproved = autoApproveCheck ? autoApproveCheck.checked : true;
 
         var regs = loadRegistrations();
-        var nowStr = (new Date()).toLocaleString('vi-VN');
+        var nowStr = formatNowVietnam();
 
         var addedCount = 0;
         parsedImportTeamsList.forEach(function(item, idx) {
@@ -4035,7 +4161,7 @@
 
         var regs = loadRegistrations();
         var code = 'DK-BTC-' + Math.random().toString(36).substr(2, 6).toUpperCase();
-        var nowStr = (new Date()).toLocaleString('vi-VN');
+        var nowStr = formatNowVietnam();
 
         regs.push({
           code: code,

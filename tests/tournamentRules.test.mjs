@@ -43,3 +43,11 @@ test('generateLocalQrSvgDataUri produces valid SVG data URI offline', () => {
   assert.equal(uri.startsWith('data:image/svg+xml;utf8,'), true);
   assert.equal(uri.includes('%3Csvg'), true);
 });
+
+test('Vietnam dd/mm/yyyy date formatting and parsing helpers work cleanly', () => {
+  assert.equal(rules.formatDateDDMMYYYY('2026-12-30T23:59'), '30/12/2026');
+  assert.equal(rules.formatDateTimeDDMMYYYY('2026-12-01T07:30'), '01/12/2026 07:30');
+  assert.equal(rules.parseVietnamDateTimeToIso('30/12/2026 23:59'), '2026-12-30T23:59');
+  assert.equal(rules.parseVietnamDateTimeToIso('1/2/2026'), '2026-02-01T23:59');
+  assert.equal(rules.parseVietnamDateTimeToIso('31/02/2026 10:00'), null);
+});

@@ -127,6 +127,13 @@
         // Auto Fit cỡ chữ 1 hàng
         setTimeout(adjustTournamentTitleFontSize, 50);
 
+        var heroDieuLeWrap = document.getElementById('heroDieuLeWrap');
+        if (heroDieuLeWrap) {
+          var dl = appConfig && appConfig.dieuLe;
+          if (dl && (dl.dataUrl || dl.url)) heroDieuLeWrap.classList.remove('hidden');
+          else heroDieuLeWrap.classList.add('hidden');
+        }
+
         initHeroSlider();
         updateTopStats();
         initCountdown();
@@ -755,6 +762,75 @@
         if (m) m.classList.add('hidden');
       }
 
+      function openTournamentRulesModal() {
+        var dl = (appConfig && appConfig.dieuLe) ? appConfig.dieuLe : null;
+        if (!dl || (!dl.dataUrl && !dl.url)) {
+          if (typeof showToast === 'function') showToast('Giải đấu này chưa đính kèm file Điều lệ riêng.', 'info');
+          return;
+        }
+        var m = document.getElementById('tournamentRulesModal');
+        var titleEl = document.getElementById('tournRulesModalTitle');
+        var bodyEl = document.getElementById('tournRulesModalBody');
+        var metaEl = document.getElementById('tournRulesFileMeta');
+        var dlBtn = document.getElementById('tournRulesDownloadBtn');
+        if (!m || !bodyEl) return;
+
+        if (titleEl) titleEl.textContent = dl.title || ('Điều Lệ - ' + (appConfig.tenGiai || 'Giải Đấu').replace(/\r?\n/g, ' '));
+        var src = dl.dataUrl || dl.url;
+        var fName = dl.fileName || 'dieu-le-giai';
+        var isPdf = (dl.fileType && dl.fileType.indexOf('pdf') !== -1) || /\.pdf($|\?)/i.test(fName) || /\.pdf($|\?)/i.test(src) || src.indexOf('data:application/pdf') === 0;
+        var isImg = (dl.fileType && dl.fileType.indexOf('image/') === 0) || /\.(png|jpe?g|webp|gif)($|\?)/i.test(fName) || src.indexOf('data:image/') === 0;
+
+        bodyEl.innerHTML = '';
+        if (isImg) {
+          var img = document.createElement('img');
+          img.src = src;
+          img.alt = titleEl ? titleEl.textContent : 'Điều lệ giải';
+          img.className = 'max-w-full max-h-[65vh] rounded-[10px] border border-zinc-200 shadow-sm object-contain bg-white';
+          bodyEl.appendChild(img);
+        } else if (isPdf && dl.dataUrl) {
+          var frame = document.createElement('iframe');
+          frame.src = dl.dataUrl;
+          frame.title = 'Xem trước Điều lệ PDF';
+          frame.className = 'w-full h-[64vh] rounded-[10px] border border-zinc-200 bg-white';
+          bodyEl.appendChild(frame);
+        } else {
+          var card = document.createElement('div');
+          card.className = 'p-6 rounded-[14px] bg-white border border-zinc-200 shadow-sm text-center max-w-md space-y-3';
+          card.innerHTML = '<div class="w-12 h-12 rounded-2xl bg-emerald-50 text-[#06301a] border border-emerald-200 flex items-center justify-center text-2xl mx-auto">📜</div>' +
+            '<div class="font-bold text-sm text-[#0e1f14]"></div>' +
+            '<p class="text-xs text-zinc-500 leading-relaxed">Nhấn nút bên dưới để mở xem trực tiếp hoặc tải tài liệu Điều lệ về thiết bị.</p>';
+          card.querySelector('div.font-bold').textContent = fName || dl.url;
+          if (dl.url && !dl.dataUrl) {
+            var openLink = document.createElement('a');
+            openLink.href = dl.url;
+            openLink.target = '_blank';
+            openLink.rel = 'noopener noreferrer';
+            openLink.className = 'inline-flex items-center gap-1.5 px-4 py-2 rounded-[8px] bg-[#06301a] text-[#8be33a] font-bold text-xs no-underline';
+            openLink.textContent = '🔗 Mở Link Điều Lệ Trong Tab Mới';
+            card.appendChild(openLink);
+          }
+          bodyEl.appendChild(card);
+        }
+
+        if (metaEl) {
+          metaEl.textContent = (dl.fileName ? ('Tệp: ' + dl.fileName) : 'Liên kết trực tuyến') + (dl.updatedAt ? (' • Cập nhật: ' + dl.updatedAt) : '');
+        }
+        if (dlBtn) {
+          dlBtn.href = src;
+          if (dl.dataUrl) dlBtn.setAttribute('download', fName);
+          else { dlBtn.removeAttribute('download'); dlBtn.target = '_blank'; dlBtn.rel = 'noopener noreferrer'; }
+          dlBtn.classList.remove('hidden');
+          dlBtn.classList.add('inline-flex');
+        }
+        m.classList.remove('hidden');
+      }
+
+      function closeTournamentRulesModal() {
+        var m = document.getElementById('tournamentRulesModal');
+        if (m) m.classList.add('hidden');
+      }
+
       function setupTableForSport(sport) {
         var thead = document.getElementById('athleteTableHead');
         var tbody = document.getElementById('athleteTableBody');
@@ -763,8 +839,16 @@
         tbody.innerHTML = '';
 
         if (rulesBtn) {
-          if (sport.id === 'VO_CO_TRUYEN' || sport.schema === 'VO_CO_TRUYEN') rulesBtn.classList.remove('hidden');
-          else rulesBtn.classList.add('hidden');
+          var hasCustomDieuLe = !!(appConfig && appConfig.dieuLe && (appConfig.dieuLe.dataUrl || appConfig.dieuLe.url));
+          if (sport.id === 'VO_CO_TRUYEN' || sport.schema === 'VO_CO_TRUYEN') {
+            rulesBtn.classList.remove('hidden');
+            rulesBtn.onclick = function() { openVoCoTruyenRulesModal(); };
+          } else if (hasCustomDieuLe) {
+            rulesBtn.classList.remove('hidden');
+            rulesBtn.onclick = function() { openTournamentRulesModal(); };
+          } else {
+            rulesBtn.classList.add('hidden');
+          }
         }
 
         if (sport.schema === 'VO_CO_TRUYEN' || sport.id === 'VO_CO_TRUYEN') {

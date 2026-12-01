@@ -71,7 +71,7 @@
       };
     </script>
 
-    <link rel="stylesheet" href="css/styles.css?v=20261201.2" />
+    <link rel="stylesheet" href="css/styles.css?v=20261201.3" />
     <style id="nd30PrintCssBlock">
       /* CHUẨN THỂ THỨC VĂN BẢN HÀNH CHÍNH NGHỊ ĐỊNH 30/2020/NĐ-CP */
       .nd30-doc {
@@ -414,7 +414,7 @@
         color: #334155;
       }
     </style>
-    <link rel="stylesheet" href="css/uxui.css?v=20261201.2" />
+    <link rel="stylesheet" href="css/uxui.css?v=20261201.3" />
   </head>
   <body class="bg-[#f8faf8] text-[#0e1f14] min-h-screen flex flex-col antialiased selection:bg-[#ea580c] selection:text-white">
     <!-- 1. TOP NAVBAR (Cổng Thể Thao Đồng Nai Theme) -->
@@ -584,7 +584,7 @@
             </div>
             <div class="text-left">
               <span class="text-[#6b7f72] text-[11px] sm:text-xs uppercase font-bold tracking-wide block">Khai mạc</span>
-              <strong id="heroNgayKhaiMac" class="text-[#0e1f14] font-extrabold text-sm sm:text-base leading-snug">07h30 • 15/11/2026</strong>
+              <strong id="heroNgayKhaiMac" class="text-[#0e1f14] font-extrabold text-sm sm:text-base leading-snug whitespace-pre-line block">07h30 • 15/11/2026</strong>
             </div>
           </div>
 
@@ -649,7 +649,16 @@
           </div>
         </div>
 
-        <!-- Dots Indicator: Chuyển Ảnh Carousel Tự Động -->
+        <!-- Dots Indicator + Nút Xem Điều Lệ Giải (nếu BTC đã upload) -->
+        <div id="heroDieuLeWrap" class="hidden pt-1 flex items-center justify-center z-20">
+          <button
+            type="button"
+            onclick="openTournamentRulesModal()"
+            class="px-3.5 py-1.5 rounded-full bg-white/95 hover:bg-white text-[#06301a] font-bold text-xs shadow-elevated border border-[#8be33a]/60 inline-flex items-center gap-1.5 cursor-pointer transition-all hover:scale-105"
+          >
+            <span>📜 Xem & Tải Điều Lệ Giải Đấu</span>
+          </button>
+        </div>
         <div id="heroCarouselDots" class="pt-2 flex items-center justify-center gap-1.5 z-20">
           <!-- Rendered via JS -->
         </div>
@@ -1208,7 +1217,7 @@
                     </svg>
                     <span>Thời gian khai mạc:</span>
                   </div>
-                  <div id="receiptKhaiMac" class="font-extrabold text-[#0e1f14] text-sm">
+                  <div id="receiptKhaiMac" class="font-extrabold text-[#0e1f14] text-sm whitespace-pre-line">
                     07h30 • 15/11/2026
                   </div>
                 </div>
@@ -1417,6 +1426,33 @@
       </div>
     </div>
 
+    <!-- MODAL XEM & TẢI ĐIỀU LỆ GIẢI ĐẤU DO BTC UPLOAD -->
+    <div id="tournamentRulesModal" class="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm hidden flex items-center justify-center p-3 sm:p-5 overflow-y-auto" onclick="if(event.target===this)closeTournamentRulesModal()">
+      <div class="bg-white rounded-[16px] max-w-4xl w-full max-h-[90vh] flex flex-col shadow-modal border border-[#d6e0d8] overflow-hidden text-xs">
+        <div class="bg-[#06301a] text-white p-4 sm:p-5 flex items-center justify-between border-b border-[#8be33a]/30">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-widest text-[#8be33a]">TÀI LIỆU CHÍNH THỨC TỪ BAN TỔ CHỨC</span>
+            <h3 id="tournRulesModalTitle" class="font-bold text-base sm:text-lg text-white mt-0.5">Điều Lệ Giải Đấu</h3>
+          </div>
+          <button type="button" onclick="closeTournamentRulesModal()" class="w-8 h-8 rounded-[8px] bg-[#041f11] hover:bg-[#0a4224] text-white flex items-center justify-center border border-[#d6e0d8]/30 cursor-pointer">✕</button>
+        </div>
+
+        <div id="tournRulesModalBody" class="p-4 sm:p-5 overflow-y-auto flex-1 bg-zinc-50 flex flex-col items-center justify-center min-h-[320px]">
+          <!-- Rendered dynamically by openTournamentRulesModal() -->
+        </div>
+
+        <div class="p-4 border-t border-zinc-200 bg-white flex flex-wrap items-center justify-between gap-2">
+          <span id="tournRulesFileMeta" class="text-[11px] text-zinc-500 font-medium"></span>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeTournamentRulesModal()" class="ui-button-secondary text-xs h-9 px-4">Đóng lại</button>
+            <a id="tournRulesDownloadBtn" href="#" download class="hidden ui-button-default text-xs h-9 px-4 bg-[#06301a] text-[#8be33a] items-center gap-1.5 no-underline">
+              <span>⬇️ Tải Điều Lệ Về Máy</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- 0. MODAL XÁC THỰC BẢO MẬT BAN TỔ CHỨC (LUCIAN #406 - 4 SỐ 2444) -->
     <div id="adminLoginModal" class="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm hidden flex items-center justify-center p-4" onclick="if(event.target===this)closeAdminLoginModal()">
       <div class="bg-white rounded-[20px] max-w-sm w-full p-6 space-y-5 shadow-modal border border-[#d6e0d8] text-xs relative overflow-hidden">
@@ -1482,7 +1518,7 @@
 
         <div id="uxActionExtraWrap" class="hidden space-y-2">
           <label id="uxActionExtraLabel" class="block font-semibold text-zinc-700 text-xs"></label>
-          <input type="datetime-local" id="uxActionExtraInput" class="w-full px-3 py-2 rounded-[10px] border border-zinc-300 font-mono text-xs text-zinc-900 bg-zinc-50/50" />
+          <input type="text" id="uxActionExtraInput" placeholder="30/12/2026 23:59" class="w-full px-3 py-2 rounded-[10px] border border-zinc-300 font-mono text-xs text-zinc-900 bg-zinc-50/50" />
         </div>
 
         <div class="flex items-center justify-end gap-2 pt-2 border-t border-zinc-100">
@@ -1572,20 +1608,68 @@
               </div>
               <div>
                 <label class="block font-medium text-zinc-700 mb-1">Thời Gian Khai Mạc (*)</label>
-                <input type="text" id="cfgKhaiMac" class="w-full px-3 py-2 rounded-[8px] border border-zinc-300 font-semibold text-xs" />
+                <textarea
+                  id="cfgKhaiMac"
+                  rows="2"
+                  class="w-full px-3 py-2 rounded-[8px] border border-zinc-300 font-semibold text-xs leading-relaxed text-zinc-900"
+                  placeholder="VD: 07h30 • 20/12/2026&#10;(Thi đấu 19–20/12/2026)"
+                ></textarea>
+                <p class="text-[11px] text-zinc-500 mt-1">💡 Bấm <kbd class="px-1 py-0.5 rounded bg-zinc-100 border border-zinc-300 font-mono text-[10px] font-bold">Enter</kbd> để xuống dòng (tách giờ khai mạc và thời gian thi đấu).</p>
               </div>
               <div>
                 <label class="block font-medium text-zinc-700 mb-1">Địa Điểm Thi Đấu (*)</label>
                 <input type="text" id="cfgDiaDiem" class="w-full px-3 py-2 rounded-[8px] border border-zinc-300 font-semibold text-xs" />
               </div>
               <div>
-                <label class="block font-medium text-zinc-700 mb-1">Hạn Chót Đăng Ký (YYYY-MM-DDTHH:mm)</label>
-                <input type="datetime-local" id="cfgHanChot" class="w-full px-3 py-2 rounded-[8px] border border-zinc-300 font-mono text-xs" />
+                <label class="block font-medium text-zinc-700 mb-1">Hạn Chót Đăng Ký (dd/mm/yyyy HH:mm)</label>
+                <input
+                  type="text"
+                  id="cfgHanChot"
+                  maxlength="16"
+                  placeholder="30/12/2026 23:59"
+                  class="w-full px-3 py-2 rounded-[8px] border border-zinc-300 font-mono text-xs"
+                />
+                <p class="text-[11px] text-zinc-500 mt-1">Định dạng Việt Nam: <strong>dd/mm/yyyy HH:mm</strong> (VD: 30/12/2026 23:59).</p>
               </div>
               <div>
                 <label class="block font-medium text-zinc-700 mb-1">Số Điện Thoại / Zalo Hỗ Trợ BTC</label>
                 <input type="text" id="cfgHotline" class="w-full px-3 py-2 rounded-[8px] border border-zinc-300 font-mono text-xs" />
               </div>
+            </div>
+
+            <!-- UPLOAD ĐIỀU LỆ GIẢI ĐẤU -->
+            <div class="p-3.5 rounded-[10px] bg-emerald-50/50 border border-emerald-200 space-y-2.5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h4 class="font-bold text-[#06301a] text-xs flex items-center gap-1.5">
+                    <span>📜 Điều Lệ Giải Đấu (File PDF / Word / Ảnh hoặc Link Google Drive)</span>
+                  </h4>
+                  <p class="text-[11px] text-zinc-600">Tải file điều lệ từ máy tính (&le; 2.5 MB) hoặc dán link Google Drive để các đoàn xem và tải trực tiếp ngoài trang chủ.</p>
+                </div>
+                <div class="flex items-center gap-2 flex-shrink-0">
+                  <label class="px-3 py-1.5 rounded-[8px] bg-[#06301a] hover:bg-[#0a4224] text-[#8be33a] font-bold text-[11px] cursor-pointer inline-flex items-center gap-1.5 shadow-sm">
+                    <span>📤 Upload Điều Lệ</span>
+                    <input type="file" id="cfgDieuLeFileInput" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.webp" onchange="handleTournamentDieuLeUpload(event)" class="hidden" />
+                  </label>
+                  <button type="button" id="cfgDieuLePreviewBtn" onclick="openTournamentRulesModal()" class="hidden px-2.5 py-1.5 rounded-[8px] bg-white hover:bg-zinc-100 text-[#06301a] font-semibold text-[11px] border border-emerald-300 cursor-pointer">
+                    👁️ Xem thử
+                  </button>
+                  <button type="button" id="cfgDieuLeClearBtn" onclick="clearTournamentDieuLe()" class="hidden px-2.5 py-1.5 rounded-[8px] bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-[11px] border border-rose-200 cursor-pointer">
+                    🗑️ Xóa
+                  </button>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-medium text-zinc-700 mb-1">Tiêu đề văn bản điều lệ:</label>
+                  <input type="text" id="cfgDieuLeTitle" placeholder="VD: Điều lệ Giải Thể Thao Phong Trào 2026" class="w-full px-2.5 py-1.5 rounded-[8px] border border-zinc-300 bg-white text-xs" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-zinc-700 mb-1">Hoặc dán link Điều lệ trực tuyến (Google Drive / PDF URL):</label>
+                  <input type="url" id="cfgDieuLeUrl" placeholder="https://drive.google.com/file/d/..." class="w-full px-2.5 py-1.5 rounded-[8px] border border-zinc-300 bg-white text-xs font-mono" />
+                </div>
+              </div>
+              <div id="cfgDieuLeStatus" class="text-[11px] font-medium text-zinc-600">Chưa đính kèm file điều lệ.</div>
             </div>
 
             <!-- QUẢN LÝ HÌNH ẢNH BANNER / INFOGRAPHIC SLIDER CHUYỂN ĐỘNG -->
@@ -1665,42 +1749,57 @@
 
           <!-- TAB 3: DUYỆT HỒ SƠ ĐĂNG KÝ (CHỨC NĂNG THẨM ĐỊNH BTC) -->
           <div id="adminTab_TAB_DATA" class="hidden space-y-4">
-<!-- UX/UI CHARTS DASHBOARD (Lucian #095 & #097) -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 my-4">
-              <!-- Bar chart that changes shape (#095) -->
-              <div class="ux u095 shadow-md border border-[#8be33a]/30" style="width: 100%; height: 380px;">
+<!-- UX/UI CHARTS DASHBOARD (Thống kê thông minh chỉ tính môn mở, tương thích theo loại hình) -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 my-2">
+              <!-- Bar chart adaptive (#095) -->
+              <div class="ux u095">
                 <div class="u095-h">
-                  <div>
-                    <div class="u095-top"><small class="u095-lab">Thống Kê VĐV Theo Môn</small><span class="u095-dl" id="chartBarTrend">+12%</span></div>
+                  <div class="min-w-0">
+                    <div class="u095-top">
+                      <small class="u095-lab" id="chartBarTitle">Thống Kê VĐV Theo Môn Mở</small>
+                      <span class="u095-dl" id="chartBarTrend">Đang mở</span>
+                    </div>
                     <div class="u095-v"><b id="chartBarTotal">0 VĐV</b></div>
+                    <div id="chartLockedNotice" class="text-[10.5px] text-zinc-500 mt-0.5"></div>
                   </div>
-                  <div class="u095-seg" role="group" aria-label="Chu kỳ thống kê">
-                    <button type="button" aria-pressed="true" onclick="switchBarChartMode(0)">Môn</button>
-                    <button type="button" aria-pressed="false" onclick="switchBarChartMode(1)">Bảng</button>
-                    <button type="button" aria-pressed="false" onclick="switchBarChartMode(2)">Ngày</button>
+                  <div class="flex flex-col items-end gap-1.5">
+                    <div class="u095-seg" role="group" aria-label="Chế độ thống kê">
+                      <button type="button" aria-pressed="true" onclick="switchBarChartMode(0, true)">Theo Môn</button>
+                      <button type="button" aria-pressed="false" onclick="switchBarChartMode(1, true)">Nội Dung</button>
+                      <button type="button" aria-pressed="false" onclick="switchBarChartMode(2, true)">Theo Đội</button>
+                    </div>
+                    <select id="chartSportFilter" onchange="onChartSportFilterChange(this.value)" class="px-2 py-1 rounded-[8px] border border-zinc-200 bg-zinc-50 text-[11px] font-semibold text-zinc-700 max-w-[200px]">
+                      <option value="ALL">Tất cả môn đang mở</option>
+                    </select>
                   </div>
                 </div>
-                <div class="u095-ch" style="height: 240px;">
+                <div class="u095-ch" id="chartBarPlotWrap" style="height: 220px;">
                   <div class="u095-grid" aria-hidden="true"></div>
                   <div class="u095-bars" id="chartBarsContainer" role="group" aria-label="Thanh biểu đồ"></div>
-                  <div class="u095-avg" aria-hidden="true"><i></i><span id="chartBarAvgLabel">TB 10</span></div>
+                  <div class="u095-avg" id="chartBarAvgLine" aria-hidden="true"><i></i><span id="chartBarAvgLabel">TB 0</span></div>
                   <div class="u095-tip" id="chartBarTooltip" role="tooltip" aria-hidden="true"><b></b><small></small></div>
                 </div>
-                <div class="u095-x" id="chartBarXAxis" aria-hidden="true"></div>
+                <div class="u095-hlist hidden mt-3" id="chartBarHorizontalWrap"></div>
               </div>
 
-              <!-- Donut that re-splits (#097) -->
-              <div class="ux u097 shadow-md border border-[#8be33a]/30" style="width: 100%; height: 380px;">
+              <!-- Donut chart (#097) -->
+              <div class="ux u097">
                 <div class="u097-h">
-                  <small>Tỉ Lệ Trạng Thái Hồ Sơ</small>
-                  <b>Tiến độ kiểm duyệt đăng ký</b>
+                  <div>
+                    <small id="donutSubtitle">Tỉ Lệ Trạng Thái Hồ Sơ</small>
+                    <b id="donutHeading">Bấm vào mục để lọc danh sách</b>
+                  </div>
+                  <div class="u095-seg" role="group" aria-label="Kiểu biểu đồ tròn">
+                    <button type="button" id="donutModeBtn0" aria-pressed="true" onclick="switchDonutMode(0)">Trạng thái</button>
+                    <button type="button" id="donutModeBtn1" aria-pressed="false" onclick="switchDonutMode(1)">Môn mở</button>
+                  </div>
                 </div>
-                <div class="u097-dn" style="margin: 4px auto 0;">
+                <div class="u097-dn">
                   <svg id="donutSvgChart" viewBox="0 0 216 216" aria-hidden="true">
                     <circle class="u097-trk" cx="108" cy="108" r="80"/>
                   </svg>
                   <div class="u097-c" id="donutCenterInfo" aria-live="polite">
-                    <small>Tổng cộng</small>
+                    <small id="donutCenterLabel">Tổng cộng</small>
                     <b id="donutTotalCount">0</b>
                     <span id="donutSubText">100% hồ sơ</span>
                   </div>
@@ -2224,6 +2323,14 @@
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
                   <span>+ Tạo Giải Đấu Mới</span>
                 </button>
+
+                <label
+                  class="px-3 py-1.5 rounded-[6px] bg-emerald-50 hover:bg-emerald-100 text-[#06301a] font-semibold text-xs border border-emerald-300 flex items-center gap-1.5 cursor-pointer"
+                  title="Tải file Điều lệ giải (PDF / Word / Ảnh) đính kèm vào cấu hình giải đấu hiện tại"
+                >
+                  <span>📜 Upload Điều Lệ Giải</span>
+                  <input type="file" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.webp" onchange="handleTournamentDieuLeUpload(event)" class="hidden" />
+                </label>
 
                 <button
                   type="button"
@@ -3202,10 +3309,10 @@ Cách 3: Copy từ file Excel / Google Sheets rồi dán thẳng vào ô này."
 <!-- LUCIAN UX/UI 13 INTEGRATED COMPONENT SYSTEMS (SCRIPT BLOCK) -->
 
     <!-- Modular JavaScript Suite -->
-    <script src="js/rules.js?v=20261201.2"></script>
-    <script src="js/config.js?v=20261201.2"></script>
-    <script src="js/portal.js?v=20261201.2"></script>
-    <script src="js/admin.js?v=20261201.2"></script>
-    <script src="js/uxui.js?v=20261201.2"></script>
+    <script src="js/rules.js?v=20261201.3"></script>
+    <script src="js/config.js?v=20261201.3"></script>
+    <script src="js/portal.js?v=20261201.3"></script>
+    <script src="js/admin.js?v=20261201.3"></script>
+    <script src="js/uxui.js?v=20261201.3"></script>
   </body>
 </html>

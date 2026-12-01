@@ -205,6 +205,85 @@
     return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
   }
 
+  function pad2(n) {
+    return (n < 10 ? '0' : '') + n;
+  }
+
+  function formatDateDDMMYYYY(input) {
+    if (!input) return '';
+    if (input instanceof Date) {
+      if (isNaN(input.getTime())) return '';
+      return pad2(input.getDate()) + '/' + pad2(input.getMonth() + 1) + '/' + input.getFullYear();
+    }
+    var str = String(input).trim();
+    var vnMatch = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{1,2}))?$/);
+    if (vnMatch) {
+      return pad2(parseInt(vnMatch[1], 10)) + '/' + pad2(parseInt(vnMatch[2], 10)) + '/' + vnMatch[3];
+    }
+    var isoMatch = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s](\d{1,2}):(\d{1,2}))?/);
+    if (isoMatch) {
+      return pad2(parseInt(isoMatch[3], 10)) + '/' + pad2(parseInt(isoMatch[2], 10)) + '/' + isoMatch[1];
+    }
+    var d = new Date(str);
+    if (!isNaN(d.getTime())) {
+      return pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + '/' + d.getFullYear();
+    }
+    return str;
+  }
+
+  function formatDateTimeDDMMYYYY(input) {
+    if (!input) return '';
+    if (input instanceof Date) {
+      if (isNaN(input.getTime())) return '';
+      return pad2(input.getDate()) + '/' + pad2(input.getMonth() + 1) + '/' + input.getFullYear() + ' ' + pad2(input.getHours()) + ':' + pad2(input.getMinutes());
+    }
+    var str = String(input).trim();
+    var vnMatch = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{1,2}))?$/);
+    if (vnMatch) {
+      var hh = vnMatch[4] !== undefined ? pad2(parseInt(vnMatch[4], 10)) : '23';
+      var mm = vnMatch[5] !== undefined ? pad2(parseInt(vnMatch[5], 10)) : '59';
+      return pad2(parseInt(vnMatch[1], 10)) + '/' + pad2(parseInt(vnMatch[2], 10)) + '/' + vnMatch[3] + ' ' + hh + ':' + mm;
+    }
+    var isoMatch = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s](\d{1,2}):(\d{1,2}))?/);
+    if (isoMatch) {
+      var ihh = isoMatch[4] !== undefined ? pad2(parseInt(isoMatch[4], 10)) : '23';
+      var imm = isoMatch[5] !== undefined ? pad2(parseInt(isoMatch[5], 10)) : '59';
+      return pad2(parseInt(isoMatch[3], 10)) + '/' + pad2(parseInt(isoMatch[2], 10)) + '/' + isoMatch[1] + ' ' + ihh + ':' + imm;
+    }
+    var d = new Date(str);
+    if (!isNaN(d.getTime())) {
+      return pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    }
+    return str;
+  }
+
+  function parseVietnamDateTimeToIso(input) {
+    var str = String(input || '').trim();
+    if (!str) return null;
+    var dd, mm, yyyy, hh = 23, min = 59;
+    var vnMatch = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:[T\s]+(\d{1,2}):(\d{1,2}))?$/);
+    var isoMatch = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s]+(\d{1,2}):(\d{1,2}))?$/);
+    if (vnMatch) {
+      dd = parseInt(vnMatch[1], 10);
+      mm = parseInt(vnMatch[2], 10);
+      yyyy = parseInt(vnMatch[3], 10);
+      if (vnMatch[4] !== undefined) hh = parseInt(vnMatch[4], 10);
+      if (vnMatch[5] !== undefined) min = parseInt(vnMatch[5], 10);
+    } else if (isoMatch) {
+      yyyy = parseInt(isoMatch[1], 10);
+      mm = parseInt(isoMatch[2], 10);
+      dd = parseInt(isoMatch[3], 10);
+      if (isoMatch[4] !== undefined) hh = parseInt(isoMatch[4], 10);
+      if (isoMatch[5] !== undefined) min = parseInt(isoMatch[5], 10);
+    } else {
+      return null;
+    }
+    if (mm < 1 || mm > 12 || dd < 1 || dd > 31 || hh < 0 || hh > 23 || min < 0 || min > 59) return null;
+    var probe = new Date(yyyy, mm - 1, dd, hh, min, 0, 0);
+    if (probe.getFullYear() !== yyyy || probe.getMonth() !== mm - 1 || probe.getDate() !== dd) return null;
+    return yyyy + '-' + pad2(mm) + '-' + pad2(dd) + 'T' + pad2(hh) + ':' + pad2(min);
+  }
+
   var api = {
     LOCAL_SPORT_PHOTOS: LOCAL_SPORT_PHOTOS,
     VO_CO_TRUYEN_2026_EVENTS: VO_CO_TRUYEN_2026_EVENTS,
@@ -214,7 +293,10 @@
     validateVoCoTruyenRoster: validateVoCoTruyenRoster,
     parseQuickPasteAthletes: parseQuickPasteAthletes,
     calculateQuotaProgress: calculateQuotaProgress,
-    generateLocalQrSvgDataUri: generateLocalQrSvgDataUri
+    generateLocalQrSvgDataUri: generateLocalQrSvgDataUri,
+    formatDateDDMMYYYY: formatDateDDMMYYYY,
+    formatDateTimeDDMMYYYY: formatDateTimeDDMMYYYY,
+    parseVietnamDateTimeToIso: parseVietnamDateTimeToIso
   };
 
   if (typeof module !== 'undefined' && module.exports) {

@@ -535,108 +535,284 @@
     }, 380);
   }
 
-  // 10. Dynamic Bar Chart (#095) & Donut Chart (#097) synced with Real Data
+  // 10. Adaptive Open-Sport Bar Chart (#095) & Interactive Donut Chart (#097)
   var currentBarMode = 0;
+  var barModePinned = false;
+  var currentChartSportFilter = 'ALL';
+  var currentDonutMode = 0;
 
-  function computeRealChartModes() {
+  function getOpenSportsAndRegs() {
     var regs = typeof loadRegistrations === 'function' ? loadRegistrations() : [];
     var sports = (window.appConfig && window.appConfig.sports) ? window.appConfig.sports : [];
-
-    // Mode 0: Theo Môn Thi Đấu
-    var sportLabels = [];
-    var sportVals = [];
-    sports.forEach(function(s) {
-      var shortName = s.name.split('(')[0].trim();
-      if (shortName.length > 14) shortName = shortName.slice(0, 13) + '…';
-      var cnt = 0;
-      regs.forEach(function(r) {
-        if (r.sportId === s.id) cnt += (r.athletes ? r.athletes.length : 0);
-      });
-      sportLabels.push(shortName);
-      sportVals.push(cnt);
+    var openSports = sports.filter(function(s) {
+      return s && s.status !== 'LOCKED' && s.active !== false;
     });
-    if (sportLabels.length === 0) { sportLabels = ['Võ Cổ Truyền', 'Bóng Đá 5']; sportVals = [0, 0]; }
-
-    // Mode 1: Theo Số Hồ Sơ / Đoàn
-    var regLabels = [];
-    var regVals = [];
-    sports.forEach(function(s) {
-      var shortName = s.name.split('(')[0].trim();
-      if (shortName.length > 14) shortName = shortName.slice(0, 13) + '…';
-      var cnt = regs.filter(function(r) { return r.sportId === s.id; }).length;
-      regLabels.push(shortName);
-      regVals.push(cnt);
-    });
-
-    // Mode 2: Theo Trạng Thái Duyệt
-    var appr = regs.filter(function(r) { return r.status === 'APPROVED'; }).length;
-    var pend = regs.filter(function(r) { return !r.status || r.status === 'PENDING'; }).length;
-    var rej = regs.filter(function(r) { return r.status === 'REJECTED'; }).length;
-
-    return [
-      { title: 'Số VĐV Đăng Ký Theo Môn', unit: ' VĐV', labels: sportLabels, values: sportVals },
-      { title: 'Số Đoàn Đăng Ký Theo Môn', unit: ' Đoàn', labels: regLabels, values: regVals },
-      { title: 'Hồ Sơ Theo Trạng Thái', unit: ' HS', labels: ['Đã duyệt', 'Chờ duyệt', 'Từ chối'], values: [appr, pend, rej] }
-    ];
+    var lockedCount = Math.max(0, sports.length - openSports.length);
+    var openIds = new Set(openSports.map(function(s) { return s.id; }));
+    var openRegs = regs.filter(function(r) { return openIds.has(r.sportId); });
+    return { sports: sports, openSports: openSports, lockedCount: lockedCount, regs: regs, openRegs: openRegs };
   }
 
-  window.switchBarChartMode = function(modeIdx) {
-    currentBarMode = modeIdx;
-    var btns = document.querySelectorAll('.u095-seg button');
+  function shortenChartLabel(str, maxLen) {
+    var clean = String(str || '').trim();
+    if (!clean) return 'Khác';
+    if (clean.length <= maxLen) return clean;
+    return clean.slice(0, maxLen - 1) + '…';
+  }
+
+  function pickRecommendedBarMode(openSports, filterId) {
+    var targetSports = filterId && filterId !== 'ALL'
+      ? openSports.filter(function(s) { return s.id === filterId; })
+      : openSports;
+    if (targetSports.length === 1) {
+      var s = targetSports[0];
+      if (s.cat === 'BONG' || s.schema === 'FOOTBALL' || s.schema === 'CUSTOM_TEAM') return 2; // Theo Đội
+      return 1; // Theo Nội dung
+    }
+    return 0; // Theo Môn
+  }
+
+  function syncBarModeButtons() {
+    var btns = document.querySelectorAll('#adminTab_TAB_DATA .u095-h .u095-seg button');
     btns.forEach(function(b, idx) {
-      b.setAttribute('aria-pressed', String(idx === modeIdx));
+      if (idx < 3) b.setAttribute('aria-pressed', String(idx === currentBarMode));
     });
+  }
+
+  function syncChartSportFilterOptions(openSports) {
+    var sel = document.getElementById('chartSportFilter');
+    if (!sel) return;
+    var prevVal = currentChartSportFilter;
+    var stillExists = prevVal === 'ALL' || openSports.some(function(s) { return s.id === prevVal; });
+    if (!stillExists) {
+      currentChartSportFilter = 'ALL';
+      prevVal = 'ALL';
+    }
+    var opts = '<option value="ALL">Tất cả môn đang mở (' + openSports.length + ')</option>';
+    openSports.forEach(function(s) {
+      var tag = s.status === 'IN_PROGRESS' ? '🔴 ' : '🟢 ';
+      opts += '<option value="' + s.id + '">' + tag + s.name.split('(')[0].trim() + '</option>';
+    });
+    sel.innerHTML = opts;
+    sel.value = prevVal;
+  }
+
+  function computeRealChartModes() {
+    var ctx = getOpenSportsAndRegs();
+    var openSports = ctx.openSports;
+    syncChartSportFilterOptions(openSports);
+
+    var filteredRegs = currentChartSportFilter === 'ALL'
+      ? ctx.openRegs
+      : ctx.openRegs.filter(function(r) { return r.sportId === currentChartSportFilter; });
+
+    var targetSports = currentChartSportFilter === 'ALL'
+      ? openSports
+      : openSports.filter(function(s) { return s.id === currentChartSportFilter; });
+
+    // Mode 0: Theo Môn Đang Mở (không đưa môn khóa vào biểu đồ)
+    var sportItems = targetSports.map(function(s) {
+      var cnt = 0;
+      var teams = 0;
+      ctx.openRegs.forEach(function(r) {
+        if (r.sportId === s.id) {
+          teams += 1;
+          cnt += (r.athletes ? r.athletes.length : 0);
+        }
+      });
+      return {
+        label: s.name.split('(')[0].trim(),
+        value: cnt,
+        sub: teams + ' đoàn/đội'
+      };
+    });
+
+    // Mode 1: Theo Nội Dung Thi Đấu (Võ thuật, Vợt, Điền kinh, hoặc vị trí)
+    var eventMap = new Map();
+    filteredRegs.forEach(function(r) {
+      var list = Array.isArray(r.athletes) ? r.athletes : [];
+      list.forEach(function(a) {
+        var key = (a.event || a.eventType || a.position || '').trim();
+        if (!key) key = r.sportName ? r.sportName.split('(')[0].trim() : 'Chung';
+        eventMap.set(key, (eventMap.get(key) || 0) + 1);
+      });
+    });
+    var eventItems = Array.from(eventMap.entries())
+      .map(function(entry) { return { label: entry[0], value: entry[1], sub: entry[1] + ' VĐV' }; })
+      .sort(function(a, b) { return b.value - a.value; });
+
+    // Mode 2: Theo Đội / Đơn Vị (Bóng đá, Bóng chuyền, Giải tập thể)
+    var teamMap = new Map();
+    filteredRegs.forEach(function(r) {
+      var key = (r.donVi || 'Đoàn chưa đặt tên').trim();
+      var prev = teamMap.get(key) || { vdv: 0, hs: 0 };
+      prev.vdv += (r.athletes ? r.athletes.length : 0);
+      prev.hs += 1;
+      teamMap.set(key, prev);
+    });
+    var teamItems = Array.from(teamMap.entries())
+      .map(function(entry) { return { label: entry[0], value: entry[1].vdv, sub: entry[1].hs + ' hồ sơ' }; })
+      .sort(function(a, b) { return b.value - a.value; });
+
+    return {
+      ctx: ctx,
+      modes: [
+        { title: 'Số VĐV Theo Môn Đang Mở', unit: ' VĐV', items: sportItems },
+        { title: 'Thống Kê Theo Nội Dung Thi Đấu', unit: ' VĐV', items: eventItems },
+        { title: 'Thống Kê VĐV Theo Đội / Đơn Vị', unit: ' VĐV', items: teamItems }
+      ]
+    };
+  }
+
+  window.switchBarChartMode = function(modeIdx, isUserClick) {
+    currentBarMode = modeIdx;
+    if (isUserClick) barModePinned = true;
+    syncBarModeButtons();
     renderBarChart();
   };
 
+  window.onChartSportFilterChange = function(val) {
+    currentChartSportFilter = val || 'ALL';
+    barModePinned = false;
+    renderBarChart();
+  };
+
+  window.switchDonutMode = function(modeIdx) {
+    currentDonutMode = modeIdx;
+    var b0 = document.getElementById('donutModeBtn0');
+    var b1 = document.getElementById('donutModeBtn1');
+    if (b0) b0.setAttribute('aria-pressed', String(modeIdx === 0));
+    if (b1) b1.setAttribute('aria-pressed', String(modeIdx === 1));
+    renderDonutChart();
+  };
+
   window.renderBarChart = function() {
-    var modes = computeRealChartModes();
-    var mode = modes[currentBarMode] || modes[0];
-    var titleEl = document.querySelector('.u095-lab');
+    var computed = computeRealChartModes();
+    var ctx = computed.ctx;
+    if (!barModePinned) {
+      currentBarMode = pickRecommendedBarMode(ctx.openSports, currentChartSportFilter);
+    }
+    syncBarModeButtons();
+
+    var mode = computed.modes[currentBarMode] || computed.modes[0];
+    var titleEl = document.getElementById('chartBarTitle');
+    var trendEl = document.getElementById('chartBarTrend');
     var totalEl = document.getElementById('chartBarTotal');
+    var lockNoticeEl = document.getElementById('chartLockedNotice');
     var avgEl = document.getElementById('chartBarAvgLabel');
+    var avgLine = document.getElementById('chartBarAvgLine');
+    var plotWrap = document.getElementById('chartBarPlotWrap');
     var barsCont = document.getElementById('chartBarsContainer');
-    var xAxis = document.getElementById('chartBarXAxis');
-    if (!barsCont || !xAxis) return;
+    var hWrap = document.getElementById('chartBarHorizontalWrap');
+    if (!barsCont || !plotWrap || !hWrap) return;
 
     if (titleEl) titleEl.textContent = mode.title;
-    var sum = mode.values.reduce(function(a, b) { return a + b; }, 0);
+    if (trendEl) trendEl.textContent = ctx.openSports.length + ' môn mở';
+    if (lockNoticeEl) {
+      lockNoticeEl.textContent = ctx.lockedCount > 0
+        ? ('Đã loại bỏ ' + ctx.lockedCount + ' môn đang khóa khỏi biểu đồ')
+        : 'Đang hiển thị toàn bộ môn đang mở / đang thi đấu';
+    }
+
+    var items = mode.items || [];
+    var sum = items.reduce(function(a, it) { return a + it.value; }, 0);
     if (totalEl) totalEl.textContent = sum + mode.unit;
-    if (avgEl) avgEl.textContent = 'TB ' + (mode.values.length ? Math.round(sum / mode.values.length) : 0);
+    var avgVal = items.length ? Math.round(sum / items.length) : 0;
+    if (avgEl) avgEl.textContent = 'TB ' + avgVal;
 
-    var max = Math.max.apply(null, mode.values) || 1;
-    barsCont.innerHTML = mode.values.map(function(val, idx) {
-      var pct = Math.max(8, Math.round((val / max) * 100));
-      return '<div class="u095-b" style="--h: ' + pct + '%; height: ' + pct + '%; flex: 1; margin: 0 4px; background: var(--ux-accent); border-radius: 6px 6px 0 0; cursor: pointer;" title="' + mode.labels[idx] + ': ' + val + mode.unit + '">' +
-        '<span class="sr-only">' + mode.labels[idx] + ': ' + val + '</span>' +
-      '</div>';
-    }).join('');
+    if (items.length === 0) {
+      plotWrap.classList.add('hidden');
+      hWrap.classList.remove('hidden');
+      hWrap.innerHTML = '<div class="py-10 text-center text-xs text-zinc-500 font-medium">Chưa có dữ liệu đăng ký cho mục thống kê này.</div>';
+      return;
+    }
 
-    xAxis.innerHTML = mode.labels.map(function(lbl) {
-      return '<span style="flex:1; text-align:center; font-size:10px; color:var(--ux-ink-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + lbl + '</span>';
-    }).join('');
+    var max = Math.max.apply(null, items.map(function(it) { return it.value; })) || 1;
+
+    // Nếu <= 6 mục: hiển thị biểu đồ cột dọc rõ ràng; nếu > 6 mục (VD: 21 nội dung hoặc nhiều đội): tự động chuyển sang biểu đồ thanh ngang xếp hạng dễ đọc tên đầy đủ
+    if (items.length <= 6) {
+      hWrap.classList.add('hidden');
+      plotWrap.classList.remove('hidden');
+      if (avgLine) avgLine.style.setProperty('--a', (avgVal / max).toFixed(3));
+      barsCont.innerHTML = items.map(function(it) {
+        var ratio = it.value > 0 ? Math.max(0.10, it.value / max) : 0.04;
+        var shortLbl = shortenChartLabel(it.label, 18);
+        return '<button type="button" class="u095-b' + (it.value === 0 ? ' is-zero' : '') + '" style="--h:' + ratio.toFixed(3) + ';" title="' + it.label + ': ' + it.value + mode.unit + ' (' + it.sub + ')">' +
+          '<span class="u095-b-val">' + it.value + '</span>' +
+          '<i></i>' +
+          '<em>' + shortLbl + '</em>' +
+        '</button>';
+      }).join('');
+    } else {
+      plotWrap.classList.add('hidden');
+      hWrap.classList.remove('hidden');
+      hWrap.innerHTML = items.map(function(it) {
+        var pct = it.value > 0 ? Math.max(6, Math.round((it.value / max) * 100)) : 2;
+        return '<div class="u095-hrow" title="' + it.label + ': ' + it.value + mode.unit + '">' +
+          '<div class="u095-hmeta">' +
+            '<span class="font-semibold text-zinc-800 truncate">' + it.label + '</span>' +
+            '<span class="font-mono font-bold text-[#06301a] flex-shrink-0">' + it.value + mode.unit + ' <span class="text-zinc-400 font-normal">(' + it.sub + ')</span></span>' +
+          '</div>' +
+          '<div class="u095-htrack"><div class="u095-hfill" style="width:' + pct + '%;"></div></div>' +
+        '</div>';
+      }).join('');
+    }
   };
 
   window.renderDonutChart = function() {
-    var regs = typeof loadRegistrations === 'function' ? loadRegistrations() : [];
-    var appr = regs.filter(function(r) { return r.status === 'APPROVED'; }).length;
-    var pend = regs.filter(function(r) { return !r.status || r.status === 'PENDING'; }).length;
-    var rej = regs.filter(function(r) { return r.status === 'REJECTED'; }).length;
-    var slices = [
-      { name: 'Đã duyệt', count: appr, color: '#8be33a' },
-      { name: 'Chờ duyệt', count: pend, color: '#f59e0b' },
-      { name: 'Từ chối / Bổ sung', count: rej, color: '#f43f5e' }
-    ];
+    var ctx = getOpenSportsAndRegs();
+    var regs = ctx.regs;
+    var slices = [];
+    var unitLabel = 'hồ sơ';
+    var subtitleEl = document.getElementById('donutSubtitle');
+    var headingEl = document.getElementById('donutHeading');
+    var centerLbl = document.getElementById('donutCenterLabel');
+    var subTextEl = document.getElementById('donutSubText');
+
+    if (currentDonutMode === 1 && ctx.openSports.length > 0) {
+      if (subtitleEl) subtitleEl.textContent = 'Cơ Cấu VĐV Theo Môn Đang Mở';
+      if (headingEl) headingEl.textContent = 'Không bao gồm môn đang khóa';
+      if (centerLbl) centerLbl.textContent = 'Tổng VĐV';
+      unitLabel = 'VĐV';
+      var palette = ['#059669', '#0ea5e9', '#f59e0b', '#8b5cf6', '#ec4899', '#14b8a6', '#ea580c'];
+      slices = ctx.openSports.map(function(s, i) {
+        var cnt = 0;
+        ctx.openRegs.forEach(function(r) {
+          if (r.sportId === s.id) cnt += (r.athletes ? r.athletes.length : 0);
+        });
+        return {
+          name: s.name.split('(')[0].trim(),
+          count: cnt,
+          color: palette[i % palette.length],
+          filterStatus: null
+        };
+      });
+    } else {
+      if (subtitleEl) subtitleEl.textContent = 'Tỉ Lệ Trạng Thái Hồ Sơ';
+      if (headingEl) headingEl.textContent = 'Bấm vào mục để lọc danh sách';
+      if (centerLbl) centerLbl.textContent = 'Tổng cộng';
+      var appr = regs.filter(function(r) { return r.status === 'APPROVED'; }).length;
+      var pend = regs.filter(function(r) { return !r.status || r.status === 'PENDING'; }).length;
+      var rej = regs.filter(function(r) { return r.status === 'REJECTED'; }).length;
+      slices = [
+        { name: 'Đã duyệt', count: appr, color: '#10b981', filterStatus: 'APPROVED' },
+        { name: 'Chờ duyệt', count: pend, color: '#f59e0b', filterStatus: 'PENDING' },
+        { name: 'Từ chối', count: rej, color: '#f43f5e', filterStatus: 'REJECTED' }
+      ];
+    }
+
     var total = slices.reduce(function(a, s) { return a + s.count; }, 0);
     var totalEl = document.getElementById('donutTotalCount');
-    if (totalEl) totalEl.textContent = total + ' HS';
+    if (totalEl) totalEl.textContent = String(total);
+    if (subTextEl) subTextEl.textContent = total + ' ' + unitLabel;
+
     var svg = document.getElementById('donutSvgChart');
     if (svg) {
       svg.querySelectorAll('.u097-seg').forEach(function(el) { el.remove(); });
       var circum = 2 * Math.PI * 80;
       var offset = 0;
       slices.forEach(function(s) {
-        var frac = total > 0 ? (s.count / total) : (1 / slices.length);
+        var frac = total > 0 ? (s.count / total) : 0;
         var len = frac * circum;
         if (len > 0.5) {
           var c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
@@ -647,6 +823,10 @@
           c.setAttribute('stroke', s.color);
           c.setAttribute('stroke-dasharray', len.toFixed(2) + ' ' + circum.toFixed(2));
           c.setAttribute('stroke-dashoffset', (-offset).toFixed(2));
+          if (s.filterStatus && typeof window.filterAdminRegStatus === 'function') {
+            c.style.cursor = 'pointer';
+            c.onclick = function() { window.filterAdminRegStatus(s.filterStatus); };
+          }
           svg.appendChild(c);
           offset += len;
         }
@@ -655,14 +835,20 @@
 
     var legend = document.getElementById('donutLegendContainer');
     if (legend) {
-      legend.innerHTML = slices.map(function(s) {
+      legend.innerHTML = '';
+      slices.forEach(function(s) {
         var pct = total > 0 ? Math.round((s.count / total) * 100) : 0;
-        return '<div class="u097-it" style="display:flex; align-items:center; gap:8px; margin:4px 0; font-size:11px;">' +
-          '<i style="width:10px; height:10px; border-radius:3px; background:' + s.color + '"></i>' +
-          '<span class="flex-1 text-zinc-700 font-medium">' + s.name + '</span>' +
-          '<b class="text-zinc-900">' + s.count + ' (' + pct + '%)</b>' +
-        '</div>';
-      }).join('');
+        var itemBtn = document.createElement('button');
+        itemBtn.type = 'button';
+        itemBtn.className = 'u097-it';
+        itemBtn.innerHTML = '<i style="background:' + s.color + '; box-shadow:none;"></i>' +
+          '<span title="' + s.name + '">' + s.name + '</span>' +
+          '<small>' + s.count + ' (' + pct + '%)</small>';
+        if (s.filterStatus && typeof window.filterAdminRegStatus === 'function') {
+          itemBtn.onclick = function() { window.filterAdminRegStatus(s.filterStatus); };
+        }
+        legend.appendChild(itemBtn);
+      });
     }
   };
 
