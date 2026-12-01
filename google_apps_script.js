@@ -30,8 +30,9 @@ var CHUNK_SIZE = 40000;
 function doGet(e) {
   try {
     var params = (e && e.parameter) ? e.parameter : {};
-    var slug = sanitizeSlug(params.slug || "");
+    var rawSlug = params.slug ? String(params.slug).trim() : "";
     var indexList = listStoredTournaments();
+    var slug = rawSlug ? sanitizeSlug(rawSlug) : "";
 
     if (!slug) {
       if (indexList.length > 0) {

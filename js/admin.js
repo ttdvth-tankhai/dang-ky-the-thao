@@ -116,7 +116,7 @@
           saveAppConfig(appConfig);
           renderDieuLeConfigUI();
           applyConfigToUI();
-          if (typeof pushToGoogleDrive === 'function') pushToGoogleDrive('SYNC_CONFIG', { config: appConfig });
+          if (typeof syncAllTargets === 'function') syncAllTargets(false);
           showToast('Đã tải lên Điều lệ "' + file.name + '"!', 'success');
         };
         reader.readAsDataURL(file);
@@ -129,14 +129,14 @@
         saveAppConfig(appConfig);
         renderDieuLeConfigUI();
         applyConfigToUI();
-        if (typeof pushToGoogleDrive === 'function') pushToGoogleDrive('SYNC_CONFIG', { config: appConfig });
+        if (typeof syncAllTargets === 'function') syncAllTargets(false);
         if (typeof triggerUndoToast === 'function') {
           triggerUndoToast('Đã gỡ file Điều lệ giải đấu', function() {
             if (backupDieuLe) appConfig.dieuLe = backupDieuLe;
             saveAppConfig(appConfig);
             renderDieuLeConfigUI();
             applyConfigToUI();
-            if (typeof pushToGoogleDrive === 'function') pushToGoogleDrive('SYNC_CONFIG', { config: appConfig });
+            if (typeof syncAllTargets === 'function') syncAllTargets(false);
             showToast('Đã khôi phục Điều lệ giải!', 'success');
           });
         }
@@ -421,8 +421,8 @@
         saveAppConfig(appConfig);
         applyConfigToUI();
         initHeroSlider();
-        if (typeof pushToGoogleDrive === 'function') pushToGoogleDrive('SYNC_CONFIG', { config: appConfig });
-        alert('Đã lưu thông số giải đấu và danh sách banner thành công!');
+        if (typeof syncAllTargets === 'function') syncAllTargets(true);
+        alert('Đã lưu thông số giải đấu và đang đồng bộ lên hệ thống!');
       }
 
       function renderAdminBanners() {
@@ -752,10 +752,9 @@
             };
             var existingIdx = currentList.findIndex(function(it) { return it.slug === slug || it.id === slug; });
             if (existingIdx >= 0) {
-              currentList[existingIdx] = itemInfo;
-            } else {
-              currentList.push(itemInfo);
+              currentList.splice(existingIdx, 1);
             }
+            currentList.unshift(itemInfo);
 
             var listB64 = window.btoa(unescape(encodeURIComponent(JSON.stringify(currentList, null, 2))));
             await fetch('https://api.github.com/repos/' + repo + '/contents/' + listPath, {
@@ -798,7 +797,11 @@
             resBox.classList.remove('hidden');
           }
 
-          alert('🎉 XUẤT BẢN THÀNH CÔNG!\nĐã tự động tạo và lưu file "tournaments/' + slug + '.json" lên GitHub!\n\nLink trực tiếp: ' + directUrl);
+          if (typeof pushFullTournamentToGoogleDrive === 'function') {
+            pushFullTournamentToGoogleDrive(true);
+          }
+
+          alert('🎉 XUẤT BẢN THÀNH CÔNG!\nĐã tự động tạo và lưu file "tournaments/' + slug + '.json" lên GitHub & Google Drive!\n\nLink trực tiếp: ' + directUrl);
 
         } catch(err) {
           alert('❌ Không thể lưu lên GitHub:\n' + err.message);
@@ -972,6 +975,107 @@
         }).catch(function(err) {
           if (!silent) showToast('❌ Lỗi đồng bộ lên Drive: ' + (err ? err.message : 'Network error'), 'error');
         });
+      }
+
+      var _ghAutoSyncTimer = null;
+      var _ghAutoSyncPromise = Promise.resolve();
+
+      function scheduleAutoGitHubSync(notifyOnDone) {
+        var repo = (appConfig && appConfig.githubRepo) || localStorage.getItem('sport_portal_gh_repo') || '';
+        var token = (appConfig && appConfig.githubToken) || localStorage.getItem('sport_portal_gh_token') || '';
+        var branch = (appConfig && appConfig.githubBranch) || 'main';
+        if (!repo || !token || repo.indexOf('/') === -1) return;
+
+        if (_ghAutoSyncTimer) clearTimeout(_ghAutoSyncTimer);
+        _ghAutoSyncTimer = setTimeout(function() {
+          _ghAutoSyncPromise = _ghAutoSyncPromise.then(async function() {
+            try {
+              var slug = slugify((appConfig && (appConfig.slug || appConfig.id || appConfig.tenGiai)) || 'giai-phong-trao-2026');
+              var safeConfig = (typeof sanitizeConfigForCloud === 'function') ? sanitizeConfigForCloud(appConfig) : JSON.parse(JSON.stringify(appConfig));
+              if (safeConfig) delete safeConfig.githubToken;
+
+              var filePath = 'tournaments/' + slug + '.json';
+              var b64Content = window.btoa(unescape(encodeURIComponent(JSON.stringify(safeConfig, null, 2))));
+              var headers = {
+                'Accept': 'application/vnd.github+json',
+                'Authorization': 'Bearer ' + token,
+                'Content-Type': 'application/json',
+                'X-GitHub-Api-Version': '2022-11-28'
+              };
+
+              var existingSha = null;
+              var checkRes = await fetch('https://api.github.com/repos/' + repo + '/contents/' + filePath + '?ref=' + encodeURIComponent(branch), { headers: headers });
+              if (checkRes.status === 200) {
+                var checkData = await checkRes.json();
+                existingSha = checkData.sha;
+              }
+              var putBody = {
+                message: 'Auto-sync: ' + ((appConfig.tenGiai || slug).replace(/\r?\n/g, ' ')),
+                content: b64Content,
+                branch: branch
+              };
+              if (existingSha) putBody.sha = existingSha;
+
+              var putRes = await fetch('https://api.github.com/repos/' + repo + '/contents/' + filePath, {
+                method: 'PUT',
+                headers: headers,
+                body: JSON.stringify(putBody)
+              });
+              if (!putRes.ok) return;
+
+              var listPath = 'tournaments/tournaments-list.json';
+              var listRes = await fetch('https://api.github.com/repos/' + repo + '/contents/' + listPath + '?ref=' + encodeURIComponent(branch), { headers: headers });
+              var listSha = null;
+              var currentList = [];
+              if (listRes.status === 200) {
+                var listJson = await listRes.json();
+                listSha = listJson.sha;
+                var decoded = decodeURIComponent(escape(window.atob(listJson.content.replace(/\s/g, ''))));
+                currentList = JSON.parse(decoded);
+              }
+              var itemInfo = {
+                id: slug,
+                slug: slug,
+                name: appConfig.tenGiai,
+                ngayKhaiMac: appConfig.ngayKhaiMac,
+                diaDiem: appConfig.diaDiem,
+                updatedAt: new Date().toISOString()
+              };
+              var idx = currentList.findIndex(function(it) { return it.slug === slug || it.id === slug; });
+              if (idx >= 0) currentList.splice(idx, 1);
+              currentList.unshift(itemInfo);
+
+              var listB64 = window.btoa(unescape(encodeURIComponent(JSON.stringify(currentList, null, 2))));
+              await fetch('https://api.github.com/repos/' + repo + '/contents/' + listPath, {
+                method: 'PUT',
+                headers: headers,
+                body: JSON.stringify({
+                  message: 'Auto-sync danh sách giải [tournaments-list.json]',
+                  content: listB64,
+                  sha: listSha || undefined,
+                  branch: branch
+                })
+              });
+              if (notifyOnDone) {
+                showToast('☁️ Đã đồng bộ ngay lên Google Drive & GitHub!', 'success');
+              }
+            } catch (ghErr) {
+              console.warn('Auto GitHub sync skipped:', ghErr);
+            }
+          });
+        }, 650);
+      }
+
+      function syncAllTargets(notifyToast) {
+        var regs = typeof loadRegistrations === 'function' ? loadRegistrations() : [];
+        if (typeof pushToGoogleDrive === 'function') {
+          pushToGoogleDrive('SYNC_ALL', { config: appConfig, registrations: regs }).then(function(res) {
+            if (notifyToast && res && res.mode === 'two_way_v2') {
+              showToast('☁️ Đã đồng bộ ngay lên Google Drive (mọi thiết bị tải lại sẽ thấy giống nhau)!', 'success');
+            }
+          });
+        }
+        scheduleAutoGitHubSync(false);
       }
 
       function pullTournamentFromGoogleDrive(silent) {
@@ -1156,7 +1260,7 @@
           renderOngoingShowcase();
           if (typeof renderBarChart === 'function') renderBarChart();
           if (typeof renderDonutChart === 'function') renderDonutChart();
-          if (typeof pushToGoogleDrive === 'function') pushToGoogleDrive('SYNC_CONFIG', { config: appConfig });
+          if (typeof syncAllTargets === 'function') syncAllTargets(false);
         }
       }
 
@@ -1172,7 +1276,7 @@
         renderOngoingShowcase();
         if (typeof renderBarChart === 'function') renderBarChart();
         if (typeof renderDonutChart === 'function') renderDonutChart();
-        if (typeof pushToGoogleDrive === 'function') pushToGoogleDrive('SYNC_CONFIG', { config: appConfig });
+        if (typeof syncAllTargets === 'function') syncAllTargets(false);
         triggerUndoToast('Đã xóa môn "' + backupSport.name + '"', function() {
           appConfig.sports.splice(idx, 0, backupSport);
           saveAppConfig(appConfig);
@@ -1182,7 +1286,7 @@
           renderOngoingShowcase();
           if (typeof renderBarChart === 'function') renderBarChart();
           if (typeof renderDonutChart === 'function') renderDonutChart();
-          if (typeof pushToGoogleDrive === 'function') pushToGoogleDrive('SYNC_CONFIG', { config: appConfig });
+          if (typeof syncAllTargets === 'function') syncAllTargets(false);
           showToast('Đã khôi phục môn "' + backupSport.name + '"', 'success');
         });
       }
@@ -1360,7 +1464,7 @@
         renderOngoingShowcase();
         if (typeof renderBarChart === 'function') renderBarChart();
         if (typeof renderDonutChart === 'function') renderDonutChart();
-        if (typeof pushToGoogleDrive === 'function') pushToGoogleDrive('SYNC_CONFIG', { config: appConfig });
+        if (typeof syncAllTargets === 'function') syncAllTargets(false);
       }
 
       // ---------------------------------------------------------
@@ -3849,7 +3953,7 @@
         // Lưu vào cấu hình hệ thống
         saveAppConfig(appConfig);
         renderOngoingShowcase();
-        if (typeof pushToGoogleDrive === 'function') pushToGoogleDrive('SYNC_CONFIG', { config: appConfig });
+        if (typeof syncAllTargets === 'function') syncAllTargets(false);
 
         // Cập nhật lại sơ đồ nhánh ở dưới
         var branchContent = document.getElementById('adminKnockoutBranchContent');
@@ -4320,6 +4424,7 @@
             renderSportsGrid(currentCategory);
             updateTopStats();
             renderOngoingShowcase();
+            if (typeof syncAllTargets === 'function') syncAllTargets(true);
             showToast('Đã chuyển "' + sport.name + '" sang Đang thi đấu!', 'success');
           }
         });

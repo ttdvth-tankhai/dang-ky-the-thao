@@ -686,7 +686,7 @@
         var slugFromUrl = getUrlTournamentSlug();
 
         if (slugFromUrl) {
-          fetch('tournaments/' + slugFromUrl + '.json')
+          fetch('tournaments/' + slugFromUrl + '.json?_t=' + Date.now(), { cache: 'no-store' })
             .then(function(res) {
               if (res.ok) return res.json();
               throw new Error('404 Not Found');
@@ -701,6 +701,51 @@
               console.warn('Không tải được tournaments/' + slugFromUrl + '.json, sử dụng cache:', err);
               fallbackLocalConfig();
               if (onLoaded) onLoaded();
+            });
+          return;
+        }
+
+        // Nếu mở ở trình duyệt mới / ẩn danh / máy lạ (chưa có localStorage), ưu tiên kéo bản mới nhất từ Drive hoặc GitHub trước khi dựng UI
+        var hasLocal = false;
+        try { hasLocal = !!localStorage.getItem(STORAGE_KEY_CONFIG); } catch (e) {}
+
+        if (!hasLocal && typeof syncFromGoogleDrive === 'function') {
+          fallbackLocalConfig();
+          var doneCalled = false;
+          function finishBoot() {
+            if (doneCalled) return;
+            doneCalled = true;
+            if (onLoaded) onLoaded();
+          }
+          var timer = setTimeout(finishBoot, 2600);
+          syncFromGoogleDrive({ silent: true, slug: '', skipUiRefresh: true })
+            .then(function(res) {
+              clearTimeout(timer);
+              if (res && res.status === 'connected_v2' && res.changed) {
+                finishBoot();
+                return;
+              }
+              // Nếu Drive chưa có bản ghi, thử lấy giải mới nhất từ tournaments-list.json trên GitHub
+              return fetch('tournaments/tournaments-list.json?_t=' + Date.now(), { cache: 'no-store' })
+                .then(function(r) { return r.ok ? r.json() : []; })
+                .then(function(list) {
+                  if (Array.isArray(list) && list.length > 0 && list[0].slug) {
+                    return fetch('tournaments/' + list[0].slug + '.json?_t=' + Date.now(), { cache: 'no-store' })
+                      .then(function(r2) { return r2.ok ? r2.json() : null; })
+                      .then(function(cfgData) {
+                        if (cfgData && cfgData.tenGiai) {
+                          appConfig = normalizeConfigAssets(cfgData);
+                          saveAppConfig(appConfig);
+                        }
+                      });
+                  }
+                })
+                .catch(function() {})
+                .finally(finishBoot);
+            })
+            .catch(function() {
+              clearTimeout(timer);
+              finishBoot();
             });
           return;
         }
@@ -752,10 +797,7 @@
               var hasOldDemo = appConfig.sports.some(function(s) {
                 return s.id === 'BONG_DA_7' || s.id === 'BONG_CHUYEN_DA' || s.id === 'CAU_LONG';
               });
-              var hasMartial = appConfig.sports.some(function(s) {
-                return s.id === 'TAEKWONDO';
-              });
-              if (hasOldDemo || !hasMartial) {
+              if (hasOldDemo) {
                 appConfig.sports = DEFAULT_CONFIG.sports;
                 needsSave = true;
               }
@@ -922,7 +964,8 @@
         var url = (appConfig && appConfig.scriptUrl) ? appConfig.scriptUrl.trim() : DEFAULT_SCRIPT_URL;
         if (!url || !url.startsWith('http')) return Promise.resolve({ skipped: true });
 
-        var slug = options.slug || getUrlTournamentSlug() || (appConfig && (appConfig.slug || appConfig.id)) || '';
+        var urlSlug = getUrlTournamentSlug();
+        var slug = (options.slug !== undefined) ? options.slug : urlSlug;
         var sep = url.indexOf('?') === -1 ? '?' : '&';
         var reqUrl = url + sep + 'action=loadState' + (slug ? '&slug=' + encodeURIComponent(slug) : '') + '&_t=' + Date.now();
 
@@ -968,9 +1011,9 @@
               changed = true;
             }
 
-            if (changed || options.force) {
+            if (!options.skipUiRefresh && (changed || options.force)) {
               refreshPortalAfterCloudSync();
-            } else if (typeof renderDriveSyncStatusBadge === 'function') {
+            } else if (!options.skipUiRefresh && typeof renderDriveSyncStatusBadge === 'function') {
               renderDriveSyncStatusBadge();
             }
 
