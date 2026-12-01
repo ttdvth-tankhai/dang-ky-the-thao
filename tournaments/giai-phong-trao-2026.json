@@ -1,9 +1,9 @@
 {
-  "tenGiai": "GIẢI BÓNG ĐÁ \"VĂN HÓA - ĐOÀN KẾT\" LẦN THỨ I 2026",
-  "chuDe": "CỔNG TIẾP NHẬN HỒ SƠ ĐĂNG KÝ VẬN ĐỘNG VIÊN TRỰC TUYẾN",
-  "ngayKhaiMac": "07h30 • 21/12/2026",
-  "diaDiem": "SÂN CỎ NHÂN TẠO QT",
-  "hanChot": "2026-12-20T23:59",
+  "tenGiai": "GIẢI VÕ THUẬT CỔ TRUYỀN & THỂ THAO PHƯỜNG TÂN KHAI 2026",
+  "chuDe": "CỔNG ĐĂNG KÝ TRỰC TUYẾN: VÕ THUẬT CỔ TRUYỀN (19–20/12) & BÓNG ĐÁ MINI SÂN 5",
+  "ngayKhaiMac": "07h30 • 20/12/2026 (Thi đấu 19–20/12)",
+  "diaDiem": "Đình Thần Tân Khai, KP. Tân Minh & Sân Cỏ QT",
+  "hanChot": "2026-12-15T23:59",
   "hotline": "0984.724.131",
   "scriptUrl": "",
   "banners": [
@@ -11,19 +11,19 @@
       "id": "b1",
       "title": "GIẢI BÓNG ĐÁ \"VĂN HÓA - ĐOÀN KẾT\" LẦN THỨ I 2026",
       "subtitle": "SÔI ĐỘNG - ĐOÀN KẾT - TRUNG THỰC - CAO THƯỢNG",
-      "img": "/src/assets/images/hero_banner_sports_arena_1796098503013.jpg"
+      "img": "assets/images/hero_banner_sports_arena_1796098503013.jpg"
     },
     {
       "id": "b2",
       "title": "HỘI THAO THANH NIÊN - TRẺ KHỎE TIÊN PHONG",
       "subtitle": "TRANH TÀI CÁC MÔN THỂ THAO ĐỈNH CAO VÀ NÂNG CAO THỂ LỰC",
-      "img": "/src/assets/images/vovinam_viet_vo_dao_1796098500777.jpg"
+      "img": "assets/images/vovinam_viet_vo_dao_1796098500777.jpg"
     },
     {
       "id": "b3",
       "title": "BÓNG CHUYỀN & BÓNG ĐÁ - HÀNH TRÌNH TỎA SÁNG",
       "subtitle": "CHÀO ĐÓN CÁC ĐỘI BÓNG VÀ VẬN ĐỘNG VIÊN XUẤT SẮC",
-      "img": "/src/assets/images/bong_da_mini_san_5_1796098496865.jpg"
+      "img": "assets/images/bong_da_mini_san_5_1796098496865.jpg"
     }
   ],
   "scheduleData": {
@@ -363,8 +363,20 @@
   },
   "sports": [
     {
-      "id": "BONG_DA_5",
+      "id": "VO_CO_TRUYEN",
       "status": "OPEN",
+      "name": "Võ Thuật Cổ Truyền Thanh Thiếu Niên 2026",
+      "iconCode": "MARTIAL_ARTS",
+      "cat": "VO_THUAT",
+      "schema": "VO_CO_TRUYEN",
+      "minVdv": 1,
+      "maxVdv": 40,
+      "quota": 32,
+      "desc": "21 nội dung theo Điều lệ P. Tân Khai: Đối kháng (14-17t), Quyền quy định, Quyền tự chọn, Đối luyện & Đồng đội 27 động tác (6-17t)."
+    },
+    {
+      "id": "BONG_DA_5",
+      "status": "IN_PROGRESS",
       "name": "Bóng Đá Mini Sân 5",
       "iconCode": "SOCCER",
       "cat": "BONG",
@@ -373,18 +385,6 @@
       "maxVdv": 14,
       "quota": 16,
       "desc": "Thi đấu sân cỏ nhân tạo 5 người. Đội hình chính thức 5 cầu thủ + tối đa 9 dự bị."
-    },
-    {
-      "id": "VO_CO_TRUYEN",
-      "status": "OPEN",
-      "name": "Võ Cổ Truyền Việt Nam (Đối Kháng & Quyền Binh Khí)",
-      "iconCode": "MARTIAL_ARTS",
-      "cat": "VO_THUAT",
-      "schema": "MARTIAL_ARTS",
-      "minVdv": 1,
-      "maxVdv": 35,
-      "quota": 32,
-      "desc": "Giải Võ thuật cổ truyền thanh thiếu niên phường Tân Khai 2026 (21 nội dung): Đối kháng (2009–2012), Quyền quy định, Quyền tự chọn & Đối luyện - Đồng đội (2009–2020) tại Đình Thần Tân Khai, KP. Tân Minh."
     },
     {
       "id": "TAEKWONDO",
@@ -423,7 +423,7 @@
       "desc": "Thi đấu Kumite (Đối kháng cá nhân & đồng đội theo hạng cân) và Kata (Quyền cá nhân & đồng đội)."
     }
   ],
-  "id": "giai-phong-trao-2026",
+  "id": "giai-vo-co-truyen-tan-khai-2026",
   "slug": "giai-phong-trao-2026",
   "githubRepo": "",
   "githubBranch": "main",

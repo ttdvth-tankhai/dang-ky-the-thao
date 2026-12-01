@@ -1,6 +1,0 @@
-{
-  "name": "Cổng Đăng Ký Thi Đấu Thể Thao Trực Tuyến",
-  "description": "Cổng tiếp nhận hồ sơ đăng ký vận động viên, quản lý lịch thi đấu, sơ đồ nhánh đấu và tra cứu kết quả các môn thể thao trực tuyến.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}

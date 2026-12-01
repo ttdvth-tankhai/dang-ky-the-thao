@@ -1,0 +1,721 @@
+/* DESIGN SYSTEM SPECIFICATIONS (CỔNG THỂ THAO ĐỒNG NAI + NỀN TẢNG THI ĐẤU HIỆN ĐẠI): 
+         - Font: Be Vietnam Pro (400, 500, 600, 700, 800)
+         - Colors: Surface Pine #06301a, Text Primary #0e1f14, Text Tertiary #6b7f72, Electric Lime #8be33a, Border #d6e0d8
+         - Orange Accent: #ea580c / #f97316
+         - Radius: 12px (tokens: xs 12px, sm 13px)
+         - Motion: 150ms / 200ms / 300ms
+      */
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font-family: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
+        background-color: #f8faf8;
+        color: #0e1f14;
+        letter-spacing: -0.01em;
+      }
+
+      /* HERO SECTION: NỀN THỂ THAO ĐẶC TRƯNG + CAROUSEL SLIDER CHUYỂN ĐỘNG */
+      .hero-sports-dynamic {
+        position: relative;
+        background-color: #06301a;
+        overflow: hidden;
+        border-bottom: 1px solid rgba(214, 224, 216, 0.25);
+      }
+
+      .hero-slide {
+        position: absolute;
+        inset: 0;
+        background-size: cover;
+        background-position: center;
+        opacity: 0;
+        transform: scale(1);
+        transition: opacity 700ms ease-in-out, transform 7000ms ease-out;
+        pointer-events: none;
+        will-change: opacity, transform;
+      }
+      .hero-slide.active {
+        opacity: 1;
+        transform: scale(1.03);
+      }
+
+      /* ATHLETIC PINE MILD VIGNETTE: SÁNG RÕ ẢNH BANNER 100%, KHÔNG CHE KHUẤT HÌNH ẢNH */
+      .hero-overlay {
+        position: absolute;
+        inset: 0;
+        background: 
+          linear-gradient(180deg, rgba(4, 31, 17, 0.40) 0%, rgba(4, 31, 17, 0.15) 45%, rgba(4, 31, 17, 0.65) 100%),
+          radial-gradient(circle at center, transparent 40%, rgba(4, 31, 17, 0.30) 100%);
+        pointer-events: none;
+      }
+
+      /* TIÊU ĐỀ GIẢI ĐẤU LỚN VÀ RỘNG, ĐẬM CHẤT THỂ THAO, KHOẢNG CÁCH DÒNG THOÁNG ĐẸP */
+      .hero-single-line-title {
+        display: inline-block;
+        max-width: 100%;
+        line-height: 1.45 !important;
+        letter-spacing: 0.015em;
+        white-space: pre-line;
+        word-break: break-word;
+        padding: 6px 0;
+      }
+
+      /* SƠ ĐỒ NHÁNH ĐẤU BRACKET (CHUẨN 100% THEO THETHAO.THANHDOANDONGNAI.COM) */
+      .bracket-col-header {
+        position: relative;
+        padding-bottom: 12px;
+      }
+      .bracket-card {
+        background: #ffffff;
+        border: 1px solid #d6e0d8;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px 0 rgba(14, 31, 20, 0.05);
+        transition: border-color 180ms ease, box-shadow 180ms ease;
+      }
+      .bracket-card:hover {
+        border-color: #06301a;
+        box-shadow: 0 6px 16px -2px rgba(6, 48, 26, 0.1);
+      }
+
+      /* ATHLETIC CARD: VIỀN SẮC NÉT #d6e0d8 THEO DESIGN SYSTEM */
+      .ui-card {
+        background-color: #ffffff;
+        border: 1px solid #d6e0d8;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px 0 rgba(14, 31, 20, 0.04);
+        transition: border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
+      }
+      .ui-card:hover {
+        border-color: #06301a;
+        box-shadow: 0 6px 16px -2px rgba(6, 48, 26, 0.1);
+        transform: translateY(-2px);
+      }
+
+      /* CARD DISABLED */
+      .ui-card-disabled {
+        background-color: #f4f7f5 !important;
+        border-color: #d6e0d8 !important;
+        opacity: 0.65;
+        filter: grayscale(40%);
+        cursor: not-allowed !important;
+      }
+      .ui-card-disabled:hover {
+        transform: none !important;
+        box-shadow: none !important;
+      }
+
+      /* SHADCN/UI BUTTON PRIMITIVES THEO PHONG CÁCH THỂ THAO */
+      .ui-button-default {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 600;
+        height: 38px;
+        padding-left: 16px;
+        padding-right: 16px;
+        background-color: #06301a;
+        color: #ffffff;
+        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        transition: background-color 150ms ease, transform 150ms ease;
+        cursor: pointer;
+      }
+      .ui-button-default:hover {
+        background-color: #0a4224;
+        color: #8be33a;
+      }
+      .ui-button-default:active {
+        transform: scale(0.98);
+      }
+
+      .ui-button-accent {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 600;
+        height: 38px;
+        padding-left: 16px;
+        padding-right: 16px;
+        background-color: #ea580c;
+        color: #ffffff;
+        box-shadow: 0 2px 8px 0 rgba(234, 88, 12, 0.25);
+        transition: background-color 150ms ease, transform 150ms ease;
+        cursor: pointer;
+      }
+      .ui-button-accent:hover {
+        background-color: #c2410c;
+      }
+      .ui-button-accent:active {
+        transform: scale(0.98);
+      }
+
+      .ui-button-secondary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 500;
+        height: 38px;
+        padding-left: 16px;
+        padding-right: 16px;
+        background-color: #ffffff;
+        color: #0e1f14;
+        border: 1px solid #d6e0d8;
+        transition: background-color 150ms ease, border-color 150ms ease;
+        cursor: pointer;
+      }
+      .ui-button-secondary:hover {
+        background-color: #f4f7f5;
+        border-color: #06301a;
+      }
+
+      /* MARQUEE TICKER */
+      @keyframes marqueeLinear {
+        0% { transform: translateX(0); }
+        100% { transform: translateX(-50%); }
+      }
+      .animate-marquee {
+        display: inline-flex;
+        white-space: nowrap;
+        animation: marqueeLinear 30s linear infinite;
+      }
+      .animate-marquee:hover {
+        animation-play-state: paused;
+      }
+
+      /* GOLDEN AMBER GLOWING AURA FOR ONGOING TOURNAMENTS (GIỐNG THETHAO.THANHDOANDONGNAI.COM) */
+      @keyframes amberPulseGlow {
+        0%, 100% {
+          box-shadow: 0 0 16px rgba(245, 158, 11, 0.4), inset 0 0 12px rgba(245, 158, 11, 0.08);
+          border-color: rgba(245, 158, 11, 0.85);
+        }
+        50% {
+          box-shadow: 0 0 32px rgba(245, 158, 11, 0.75), 0 0 12px rgba(139, 227, 58, 0.4), inset 0 0 20px rgba(245, 158, 11, 0.2);
+          border-color: rgba(251, 191, 36, 1);
+        }
+      }
+      .ongoing-glow-card {
+        animation: amberPulseGlow 2.8s ease-in-out infinite;
+      }
+
+      /* AUDIO EQUALIZER / WAVE SOUND BARS ANIMATION (llı ĐANG THI ĐẤU) */
+      @keyframes eqBarScale { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
+      .eq-bar-1, .eq-bar-2, .eq-bar-3 { height: 14px; transform-origin: bottom; will-change: transform; }
+      .eq-bar-1 { animation: eqBarScale 0.9s ease-in-out infinite; }
+      .eq-bar-2 { animation: eqBarScale 0.7s ease-in-out infinite 0.15s; }
+      .eq-bar-3 { animation: eqBarScale 1.1s ease-in-out infinite 0.3s; }
+
+      
+      /* ZALO FLOATING PULSE BUTTON & BADGES */
+      @keyframes zaloPulse {
+        0% {
+          transform: scale(1);
+          box-shadow: 0 0 0 0 rgba(0, 104, 255, 0.55), 0 8px 24px rgba(0, 104, 255, 0.35);
+        }
+        65% {
+          transform: scale(1.03);
+          box-shadow: 0 0 0 14px rgba(0, 104, 255, 0), 0 10px 26px rgba(0, 104, 255, 0.4);
+        }
+        100% {
+          transform: scale(1);
+          box-shadow: 0 0 0 0 rgba(0, 104, 255, 0), 0 8px 24px rgba(0, 104, 255, 0.35);
+        }
+      }
+      .zalo-pulse-btn {
+        animation: zaloPulse 2.6s ease-out infinite;
+        will-change: transform;
+      }
+
+      /* TỐI ƯU HÓA GIAO DIỆN DI ĐỘNG TOÀN DIỆN (MOBILE RESPONSIVE & TOUCH) */
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+      html, body {
+        overflow-x: hidden;
+        max-width: 100vw;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .overflow-x-auto {
+        -webkit-overflow-scrolling: touch;
+      }
+
+      @media (max-width: 640px) {
+        /* Tiêu đề tự động co giãn, ngắt chữ khoa học, không tràn dòng */
+        .hero-single-line-title {
+          font-size: 1.6rem !important;
+          line-height: 1.35 !important;
+          padding: 2px 0 !important;
+          word-break: break-word !important;
+          overflow-wrap: break-word !important;
+        }
+
+        /* Đồng hồ đếm ngược vừa khít màn hình điện thoại */
+        #cntDays, #cntHours, #cntMinutes, #cntSeconds {
+          font-size: 1.15rem !important;
+        }
+
+        /* Chống iOS Safari tự động zoom màn hình làm lệch bố cục khi bấm vào ô nhập */
+        input[type="text"],
+        input[type="tel"],
+        input[type="number"],
+        input[type="datetime-local"],
+        select,
+        textarea {
+          font-size: 14px !important;
+        }
+
+        /* Nút nổi Zalo thu nhỏ gọn gàng, tránh che nút thao tác ở đáy */
+        #floatingZaloWidget {
+          bottom: 1rem !important;
+          right: 1rem !important;
+        }
+        #floatingZaloWidget a {
+          width: 3.25rem !important;
+          height: 3.25rem !important;
+        }
+
+        /* Bảng danh sách VĐV: ô nhập dễ thao tác trên màn hình cảm ứng */
+        #athleteTableBody td {
+          padding: 0.45rem 0.35rem !important;
+        }
+        #athleteTableBody input,
+        #athleteTableBody select {
+          padding: 0.4rem 0.45rem !important;
+          min-height: 36px !important;
+        }
+      }
+
+      /* PRINT OPTIMIZATION (IN PHIẾU TIẾP NHẬN, BIÊN BẢN A4, THẺ VĐV) */
+      @media print {
+        header, footer, .no-print, #adminModal, #adminLoginModal, #lookupModal, #quickPasteModal, #sportEditModal, #scheduleModal, .hero-sports-dynamic, .animate-marquee, #ongoingTournamentsSection, #step1Section, #step2Section, #step3ReviewBox, #floatingZaloWidget {
+          display: none !important;
+        }
+        body {
+          background-color: #ffffff !important;
+          color: #000000 !important;
+          padding: 0 !important;
+        }
+        main {
+          padding: 0 !important;
+          margin: 0 !important;
+          max-width: 100% !important;
+        }
+
+        /* Khi in Biên bản điểm danh */
+        body.print-match-sheet main,
+        body.print-match-sheet #step3Section,
+        body.print-match-sheet #step3ReceiptBox {
+          display: none !important;
+        }
+        body.print-match-sheet #matchSheetModal {
+          position: static !important;
+          display: block !important;
+          background: white !important;
+          padding: 0 !important;
+        }
+
+        /* Khi in Thẻ VĐV */
+        body.print-badges main,
+        body.print-badges #step3Section,
+        body.print-badges #step3ReceiptBox {
+          display: none !important;
+        }
+        body.print-badges #badgesModal {
+          position: static !important;
+          display: block !important;
+          background: white !important;
+          padding: 0 !important;
+        }
+
+        /* Chế độ chỉnh sửa trực tiếp trên bản in Lịch thi đấu */
+        .print-edit-active {
+          outline: 2px dashed #ea580c !important;
+          outline-offset: -2px;
+        }
+        .print-edit-active [contenteditable="true"]:focus {
+          outline: 2px solid #06301a !important;
+          background-color: rgba(254, 243, 199, 0.4) !important;
+        }
+
+        /* Khi in Lịch & Sơ đồ thi đấu */
+        body.print-schedule main,
+        body.print-schedule #step3Section,
+        body.print-schedule #step3ReceiptBox {
+          display: none !important;
+        }
+        body.print-schedule #schedulePrintModal {
+          position: static !important;
+          display: block !important;
+          background: white !important;
+          padding: 0 !important;
+        }
+
+        /* Khi in Phiếu Tiếp Nhận bình thường */
+        body:not(.print-match-sheet):not(.print-badges) #step3Section,
+        body:not(.print-match-sheet):not(.print-badges) #step3ReceiptBox {
+          display: block !important;
+          margin: 0 auto !important;
+          padding: 0 !important;
+        }
+        .digital-ticket-wrapper {
+          box-shadow: none !important;
+          border: 2px solid #06301a !important;
+          margin: 0 auto !important;
+          max-width: 100% !important;
+          page-break-inside: avoid;
+        }
+        .print-page-break {
+          page-break-after: always;
+        }
+      }
+
+      /* CHUẨN THỂ THỨC VĂN BẢN HÀNH CHÍNH NGHỊ ĐỊNH 30/2020/NĐ-CP */
+      .nd30-doc {
+        font-family: 'Times New Roman', Times, serif !important;
+        color: #000000;
+        background-color: #ffffff;
+        font-size: 13pt;
+        line-height: 1.45;
+        width: 100%;
+      }
+      .nd30-doc * {
+        font-family: 'Times New Roman', Times, serif !important;
+        box-sizing: border-box;
+      }
+      .nd30-header-grid {
+        display: table;
+        width: 100%;
+        table-layout: fixed;
+        margin-bottom: 14px;
+      }
+      .nd30-header-left {
+        display: table-cell;
+        width: 44%;
+        vertical-align: top;
+        text-align: center;
+        padding-right: 10px;
+      }
+      .nd30-header-right {
+        display: table-cell;
+        width: 56%;
+        vertical-align: top;
+        text-align: center;
+        padding-left: 10px;
+      }
+      .nd30-org-parent {
+        font-size: 12.5pt;
+        font-weight: 400;
+        text-transform: uppercase;
+        line-height: 1.35;
+        margin: 0;
+        color: #000000;
+      }
+      .nd30-org-main {
+        font-size: 12.5pt;
+        font-weight: 700;
+        text-transform: uppercase;
+        line-height: 1.35;
+        margin: 2px 0 0 0;
+        color: #000000;
+      }
+      .nd30-org-line {
+        width: 100px;
+        height: 1px;
+        background-color: #000000;
+        margin: 5px auto 6px auto;
+      }
+      .nd30-doc-num {
+        font-size: 13pt;
+        font-weight: 400;
+        margin: 0;
+        color: #000000;
+      }
+      .nd30-quoc-hieu {
+        font-size: 12.5pt;
+        font-weight: 700;
+        text-transform: uppercase;
+        line-height: 1.35;
+        margin: 0;
+        color: #000000;
+      }
+      .nd30-tieu-ngu {
+        font-size: 13.5pt;
+        font-weight: 700;
+        line-height: 1.35;
+        margin: 2px 0 0 0;
+        color: #000000;
+      }
+      .nd30-tieu-ngu-line {
+        width: 215px;
+        height: 1.5px;
+        background-color: #000000;
+        margin: 5px auto 6px auto;
+      }
+      .nd30-date-line {
+        font-size: 13pt;
+        font-style: italic;
+        font-weight: 400;
+        margin: 0;
+        color: #000000;
+      }
+      .nd30-title-block {
+        text-align: center;
+        padding: 8px 0 12px 0;
+        border-bottom: 1.5px solid #06301a;
+        margin-bottom: 16px;
+      }
+      .nd30-doc-type {
+        font-size: 15pt;
+        font-weight: 700;
+        text-transform: uppercase;
+        margin: 0 0 4px 0;
+        letter-spacing: 0.5px;
+        color: #000000;
+      }
+      .nd30-doc-sub {
+        font-size: 13.5pt;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #06301a;
+        margin: 0 0 4px 0;
+      }
+      .nd30-doc-tourn {
+        font-size: 13.5pt;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #000000;
+        margin: 0 0 4px 0;
+      }
+      .nd30-doc-meta {
+        font-size: 12.5pt;
+        font-style: italic;
+        color: #1f2937;
+        margin: 0;
+      }
+      .nd30-section {
+        margin-bottom: 16px;
+      }
+      .nd30-sec-title {
+        font-size: 13.5pt;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #000000;
+        border-left: 4px solid #06301a;
+        background-color: #f4f7f5;
+        padding: 4px 10px;
+        margin: 0 0 10px 0;
+      }
+      .nd30-groups-grid {
+        display: block;
+      }
+      .nd30-groups-grid.two-cols {
+        display: table;
+        width: calc(100% + 16px);
+        table-layout: fixed;
+        border-spacing: 8px 0;
+        margin-left: -8px;
+      }
+      .nd30-group-col {
+        display: block;
+        margin-bottom: 10px;
+      }
+      .nd30-groups-grid.two-cols .nd30-group-col {
+        display: table-cell;
+        width: 50%;
+        vertical-align: top;
+      }
+      .nd30-group-card {
+        border: 1px solid #334155;
+        background-color: #ffffff;
+        margin-bottom: 10px;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      .nd30-group-head {
+        background-color: #eef2f0;
+        border-bottom: 1px solid #334155;
+        padding: 6px 10px;
+        font-size: 13pt;
+        font-weight: 700;
+        color: #000000;
+      }
+      .nd30-group-head-count {
+        float: right;
+        font-size: 12pt;
+        font-weight: 400;
+        font-style: italic;
+        color: #1e293b;
+      }
+      .nd30-table {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: #ffffff;
+      }
+      .nd30-table th {
+        font-size: 12pt;
+        font-weight: 700;
+        background-color: #f1f5f9;
+        color: #000000;
+        border: 1px solid #334155;
+        padding: 6px 6px;
+        text-align: center;
+        vertical-align: middle;
+        line-height: 1.3;
+      }
+      .nd30-table td {
+        font-size: 12.5pt;
+        color: #000000;
+        border: 1px solid #475569;
+        padding: 6px 6px;
+        vertical-align: middle;
+        line-height: 1.35;
+      }
+      .nd30-table tr {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      .nd30-row-final {
+        background-color: #fefce8;
+        font-weight: 700;
+      }
+      .nd30-row-third {
+        background-color: #fff7ed;
+      }
+      .nd30-row-semi {
+        background-color: #f0fdf4;
+      }
+      .nd30-badge-final {
+        display: inline-block;
+        background-color: #fde68a;
+        color: #78350f;
+        border: 1px solid #b45309;
+        padding: 2px 6px;
+        font-size: 11pt;
+        font-weight: 700;
+      }
+      .nd30-badge-third {
+        display: inline-block;
+        background-color: #ffedd5;
+        color: #9a3412;
+        border: 1px solid #c2410c;
+        padding: 2px 6px;
+        font-size: 11pt;
+        font-weight: 700;
+      }
+      .nd30-badge-semi {
+        display: inline-block;
+        background-color: #dcfce7;
+        color: #06301a;
+        border: 1px solid #15803d;
+        padding: 2px 6px;
+        font-size: 11pt;
+        font-weight: 700;
+      }
+      .nd30-bracket-wrap {
+        border: 1px solid #334155;
+        background-color: #fafafa;
+        padding: 12px 10px;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      .nd30-bracket-table {
+        display: table;
+        width: 100%;
+        table-layout: fixed;
+        border-collapse: collapse;
+      }
+      .nd30-bracket-col {
+        display: table-cell;
+        vertical-align: middle;
+      }
+      .nd30-bk-box {
+        border: 1px solid #334155;
+        background-color: #ffffff;
+        padding: 6px 8px;
+        margin-bottom: 10px;
+        font-size: 12pt;
+        line-height: 1.35;
+      }
+      .nd30-bk-box-semi {
+        border: 1.5px solid #06301a;
+        background-color: #ffffff;
+        padding: 7px 8px;
+        margin-bottom: 14px;
+        font-size: 12pt;
+        line-height: 1.35;
+      }
+      .nd30-bk-box-final {
+        border: 2px solid #06301a;
+        background-color: #06301a;
+        color: #ffffff;
+        padding: 8px 8px;
+        margin-bottom: 12px;
+        font-size: 12pt;
+        line-height: 1.35;
+      }
+      .nd30-bk-box-third {
+        border: 1.5px solid #b45309;
+        background-color: #fffbeb;
+        color: #000000;
+        padding: 7px 8px;
+        font-size: 12pt;
+        line-height: 1.35;
+      }
+      .nd30-notes {
+        border: 1px solid #475569;
+        background-color: #f8fafc;
+        padding: 10px 14px;
+        font-size: 12.5pt;
+        line-height: 1.5;
+        color: #000000;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      .nd30-notes p {
+        margin: 2px 0;
+      }
+      .nd30-sign-grid {
+        display: table;
+        width: 100%;
+        table-layout: fixed;
+        margin-top: 18px;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      .nd30-sign-col {
+        display: table-cell;
+        width: 50%;
+        text-align: center;
+        vertical-align: top;
+        font-size: 13pt;
+        color: #000000;
+      }
+      .nd30-sign-title {
+        font-weight: 700;
+        text-transform: uppercase;
+        margin: 0;
+        line-height: 1.35;
+      }
+      .nd30-sign-sub {
+        font-size: 12pt;
+        font-weight: 400;
+        text-transform: uppercase;
+        margin: 2px 0 0 0;
+      }
+      .nd30-sign-hint {
+        font-size: 12pt;
+        font-style: italic;
+        font-weight: 400;
+        margin-top: 56px;
+        color: #334155;
+      }
+<!-- ============================================================== -->
+<!-- LUCIAN UX/UI 13 INTEGRATED COMPONENT SYSTEMS (STYLE BLOCK) -->
