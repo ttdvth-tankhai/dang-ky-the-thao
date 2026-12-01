@@ -5199,10 +5199,13 @@
       }
 
       window.addEventListener('DOMContentLoaded', function() {
+        window.appReadyForLiveRefresh = function() {
+          if (typeof refreshPortalAfterCloudSync === 'function') refreshPortalAfterCloudSync();
+        };
         loadAppConfig(function() {
           applyConfigToUI();
           loadAdminTournamentList();
-          if (typeof syncFromGoogleDrive === 'function') {
+          if (typeof syncFromGoogleDrive === 'function' && (!window.driveSyncState || window.driveSyncState.status !== 'connected_v2' || !window.driveSyncState.updatedAt)) {
             syncFromGoogleDrive({ silent: true });
           }
         });

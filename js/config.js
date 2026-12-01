@@ -717,8 +717,8 @@
             doneCalled = true;
             if (onLoaded) onLoaded();
           }
-          var timer = setTimeout(finishBoot, 2600);
-          syncFromGoogleDrive({ silent: true, slug: '', skipUiRefresh: true })
+          var timer = setTimeout(finishBoot, 4500);
+          syncFromGoogleDrive({ silent: true, slug: '', _isBootCheck: true })
             .then(function(res) {
               clearTimeout(timer);
               if (res && res.status === 'connected_v2' && res.changed) {
@@ -996,6 +996,10 @@
               message: 'Đã kết nối đồng bộ 2 chiều với Google Drive'
             };
 
+            if (!data.config && !slug && Array.isArray(data.tournaments) && data.tournaments.length > 0 && data.tournaments[0].slug && !options._followedActive) {
+              return syncFromGoogleDrive(Object.assign({}, options, { slug: data.tournaments[0].slug, _followedActive: true }));
+            }
+
             var changed = false;
             if (data.config && typeof data.config === 'object') {
               var preservedToken = (appConfig && appConfig.githubToken) || localStorage.getItem('sport_portal_gh_token') || '';
@@ -1011,9 +1015,11 @@
               changed = true;
             }
 
-            if (!options.skipUiRefresh && (changed || options.force)) {
+            if (!options._isBootCheck && (changed || options.force)) {
               refreshPortalAfterCloudSync();
-            } else if (!options.skipUiRefresh && typeof renderDriveSyncStatusBadge === 'function') {
+            } else if (options._isBootCheck && changed && typeof window.appReadyForLiveRefresh === 'function') {
+              window.appReadyForLiveRefresh();
+            } else if (!options._isBootCheck && typeof renderDriveSyncStatusBadge === 'function') {
               renderDriveSyncStatusBadge();
             }
 
