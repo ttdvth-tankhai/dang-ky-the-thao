@@ -21,8 +21,8 @@
 
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-    <script src="xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+    <script src="xlsx.full.min.js" defer></script>
     <script>
       tailwind.config = {
         theme: {
@@ -71,8 +71,350 @@
       };
     </script>
 
-    <link rel="stylesheet" href="css/styles.css?v=20261201.1" />
-    <link rel="stylesheet" href="css/uxui.css?v=20261201.1" />
+    <link rel="stylesheet" href="css/styles.css?v=20261201.2" />
+    <style id="nd30PrintCssBlock">
+      /* CHUẨN THỂ THỨC VĂN BẢN HÀNH CHÍNH NGHỊ ĐỊNH 30/2020/NĐ-CP */
+      .nd30-doc {
+        font-family: 'Times New Roman', Times, serif !important;
+        color: #000000;
+        background-color: #ffffff;
+        font-size: 13pt;
+        line-height: 1.45;
+        width: 100%;
+      }
+      .nd30-doc * {
+        font-family: 'Times New Roman', Times, serif !important;
+        box-sizing: border-box;
+      }
+      .nd30-header-grid {
+        display: table;
+        width: 100%;
+        table-layout: fixed;
+        margin-bottom: 14px;
+      }
+      .nd30-header-left {
+        display: table-cell;
+        width: 44%;
+        vertical-align: top;
+        text-align: center;
+        padding-right: 10px;
+      }
+      .nd30-header-right {
+        display: table-cell;
+        width: 56%;
+        vertical-align: top;
+        text-align: center;
+        padding-left: 10px;
+      }
+      .nd30-org-parent {
+        font-size: 12.5pt;
+        font-weight: 400;
+        text-transform: uppercase;
+        line-height: 1.35;
+        margin: 0;
+        color: #000000;
+      }
+      .nd30-org-main {
+        font-size: 12.5pt;
+        font-weight: 700;
+        text-transform: uppercase;
+        line-height: 1.35;
+        margin: 2px 0 0 0;
+        color: #000000;
+      }
+      .nd30-org-line {
+        width: 100px;
+        height: 1px;
+        background-color: #000000;
+        margin: 5px auto 6px auto;
+      }
+      .nd30-doc-num {
+        font-size: 13pt;
+        font-weight: 400;
+        margin: 0;
+        color: #000000;
+      }
+      .nd30-quoc-hieu {
+        font-size: 12.5pt;
+        font-weight: 700;
+        text-transform: uppercase;
+        line-height: 1.35;
+        margin: 0;
+        color: #000000;
+      }
+      .nd30-tieu-ngu {
+        font-size: 13.5pt;
+        font-weight: 700;
+        line-height: 1.35;
+        margin: 2px 0 0 0;
+        color: #000000;
+      }
+      .nd30-tieu-ngu-line {
+        width: 215px;
+        height: 1.5px;
+        background-color: #000000;
+        margin: 5px auto 6px auto;
+      }
+      .nd30-date-line {
+        font-size: 13pt;
+        font-style: italic;
+        font-weight: 400;
+        margin: 0;
+        color: #000000;
+      }
+      .nd30-title-block {
+        text-align: center;
+        padding: 8px 0 12px 0;
+        border-bottom: 1.5px solid #06301a;
+        margin-bottom: 16px;
+      }
+      .nd30-doc-type {
+        font-size: 15pt;
+        font-weight: 700;
+        text-transform: uppercase;
+        margin: 0 0 4px 0;
+        letter-spacing: 0.5px;
+        color: #000000;
+      }
+      .nd30-doc-sub {
+        font-size: 13.5pt;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #06301a;
+        margin: 0 0 4px 0;
+      }
+      .nd30-doc-tourn {
+        font-size: 13.5pt;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #000000;
+        margin: 0 0 4px 0;
+      }
+      .nd30-doc-meta {
+        font-size: 12.5pt;
+        font-style: italic;
+        color: #1f2937;
+        margin: 0;
+      }
+      .nd30-section {
+        margin-bottom: 16px;
+      }
+      .nd30-sec-title {
+        font-size: 13.5pt;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #000000;
+        border-left: 4px solid #06301a;
+        background-color: #f4f7f5;
+        padding: 4px 10px;
+        margin: 0 0 10px 0;
+      }
+      .nd30-groups-grid {
+        display: block;
+      }
+      .nd30-groups-grid.two-cols {
+        display: table;
+        width: calc(100% + 16px);
+        table-layout: fixed;
+        border-spacing: 8px 0;
+        margin-left: -8px;
+      }
+      .nd30-group-col {
+        display: block;
+        margin-bottom: 10px;
+      }
+      .nd30-groups-grid.two-cols .nd30-group-col {
+        display: table-cell;
+        width: 50%;
+        vertical-align: top;
+      }
+      .nd30-group-card {
+        border: 1px solid #334155;
+        background-color: #ffffff;
+        margin-bottom: 10px;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      .nd30-group-head {
+        background-color: #eef2f0;
+        border-bottom: 1px solid #334155;
+        padding: 6px 10px;
+        font-size: 13pt;
+        font-weight: 700;
+        color: #000000;
+      }
+      .nd30-group-head-count {
+        float: right;
+        font-size: 12pt;
+        font-weight: 400;
+        font-style: italic;
+        color: #1e293b;
+      }
+      .nd30-table {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: #ffffff;
+      }
+      .nd30-table th {
+        font-size: 12pt;
+        font-weight: 700;
+        background-color: #f1f5f9;
+        color: #000000;
+        border: 1px solid #334155;
+        padding: 6px 6px;
+        text-align: center;
+        vertical-align: middle;
+        line-height: 1.3;
+      }
+      .nd30-table td {
+        font-size: 12.5pt;
+        color: #000000;
+        border: 1px solid #475569;
+        padding: 6px 6px;
+        vertical-align: middle;
+        line-height: 1.35;
+      }
+      .nd30-table tr {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      .nd30-row-final {
+        background-color: #fefce8;
+        font-weight: 700;
+      }
+      .nd30-row-third {
+        background-color: #fff7ed;
+      }
+      .nd30-row-semi {
+        background-color: #f0fdf4;
+      }
+      .nd30-badge-final {
+        display: inline-block;
+        background-color: #fde68a;
+        color: #78350f;
+        border: 1px solid #b45309;
+        padding: 2px 6px;
+        font-size: 11pt;
+        font-weight: 700;
+      }
+      .nd30-badge-third {
+        display: inline-block;
+        background-color: #ffedd5;
+        color: #9a3412;
+        border: 1px solid #c2410c;
+        padding: 2px 6px;
+        font-size: 11pt;
+        font-weight: 700;
+      }
+      .nd30-badge-semi {
+        display: inline-block;
+        background-color: #dcfce7;
+        color: #06301a;
+        border: 1px solid #15803d;
+        padding: 2px 6px;
+        font-size: 11pt;
+        font-weight: 700;
+      }
+      .nd30-bracket-wrap {
+        border: 1px solid #334155;
+        background-color: #fafafa;
+        padding: 12px 10px;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      .nd30-bracket-table {
+        display: table;
+        width: 100%;
+        table-layout: fixed;
+        border-collapse: collapse;
+      }
+      .nd30-bracket-col {
+        display: table-cell;
+        vertical-align: middle;
+      }
+      .nd30-bk-box {
+        border: 1px solid #334155;
+        background-color: #ffffff;
+        padding: 6px 8px;
+        margin-bottom: 10px;
+        font-size: 12pt;
+        line-height: 1.35;
+      }
+      .nd30-bk-box-semi {
+        border: 1.5px solid #06301a;
+        background-color: #ffffff;
+        padding: 7px 8px;
+        margin-bottom: 14px;
+        font-size: 12pt;
+        line-height: 1.35;
+      }
+      .nd30-bk-box-final {
+        border: 2px solid #06301a;
+        background-color: #06301a;
+        color: #ffffff;
+        padding: 8px 8px;
+        margin-bottom: 12px;
+        font-size: 12pt;
+        line-height: 1.35;
+      }
+      .nd30-bk-box-third {
+        border: 1.5px solid #b45309;
+        background-color: #fffbeb;
+        color: #000000;
+        padding: 7px 8px;
+        font-size: 12pt;
+        line-height: 1.35;
+      }
+      .nd30-notes {
+        border: 1px solid #475569;
+        background-color: #f8fafc;
+        padding: 10px 14px;
+        font-size: 12.5pt;
+        line-height: 1.5;
+        color: #000000;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      .nd30-notes p {
+        margin: 2px 0;
+      }
+      .nd30-sign-grid {
+        display: table;
+        width: 100%;
+        table-layout: fixed;
+        margin-top: 18px;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      .nd30-sign-col {
+        display: table-cell;
+        width: 50%;
+        text-align: center;
+        vertical-align: top;
+        font-size: 13pt;
+        color: #000000;
+      }
+      .nd30-sign-title {
+        font-weight: 700;
+        text-transform: uppercase;
+        margin: 0;
+        line-height: 1.35;
+      }
+      .nd30-sign-sub {
+        font-size: 12pt;
+        font-weight: 400;
+        text-transform: uppercase;
+        margin: 2px 0 0 0;
+      }
+      .nd30-sign-hint {
+        font-size: 12pt;
+        font-style: italic;
+        font-weight: 400;
+        margin-top: 56px;
+        color: #334155;
+      }
+    </style>
+    <link rel="stylesheet" href="css/uxui.css?v=20261201.2" />
   </head>
   <body class="bg-[#f8faf8] text-[#0e1f14] min-h-screen flex flex-col antialiased selection:bg-[#ea580c] selection:text-white">
     <!-- 1. TOP NAVBAR (Cổng Thể Thao Đồng Nai Theme) -->
@@ -140,12 +482,16 @@
           <div class="ux u408 u408-header-pos">
             <div class="u408-w">
               <button type="button" class="u408-av" id="accountMenuBtn" onclick="toggleAccountMenu()" aria-label="Menu tài khoản Ban Tổ Chức" aria-haspopup="menu" aria-expanded="false" title="Menu Quản Trị Viên BTC">
-                <svg viewBox="0 0 46 46" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                  <circle cx="23" cy="23" r="22" fill="#06301a" stroke="#8be33a" stroke-width="2"/>
-                  <circle cx="23" cy="16" r="6.5" fill="#8be33a"/>
-                  <path d="M11.5 34.5C11.5 28.7 16.7 24 23 24C29.3 24 34.5 28.7 34.5 34.5" stroke="#8be33a" stroke-width="3" stroke-linecap="round"/>
+                <span class="w-5 h-5 rounded-[6px] bg-[#8be33a]/20 border border-[#8be33a]/40 flex items-center justify-center text-[#8be33a] flex-shrink-0">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="!w-3.5 !h-3.5">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    <path d="m9 12 2 2 4-4"/>
+                  </svg>
+                </span>
+                <span class="text-xs font-semibold tracking-tight text-white whitespace-nowrap hidden sm:inline">Quản trị BTC</span>
+                <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" class="!w-3.5 !h-3.5 text-[#8be33a]/80">
+                  <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
                 </svg>
-                <span class="u408-dot" aria-hidden="true" title="Trực tuyến"></span>
               </button>
               <div class="u408-m" id="accountDropdownMenu" role="menu" aria-label="Menu tài khoản BTC">
                 <div class="u408-hd">
@@ -2856,10 +3202,10 @@ Cách 3: Copy từ file Excel / Google Sheets rồi dán thẳng vào ô này."
 <!-- LUCIAN UX/UI 13 INTEGRATED COMPONENT SYSTEMS (SCRIPT BLOCK) -->
 
     <!-- Modular JavaScript Suite -->
-    <script src="js/rules.js?v=20261201.1"></script>
-    <script src="js/config.js?v=20261201.1"></script>
-    <script src="js/portal.js?v=20261201.1"></script>
-    <script src="js/admin.js?v=20261201.1"></script>
-    <script src="js/uxui.js?v=20261201.1"></script>
+    <script src="js/rules.js?v=20261201.2"></script>
+    <script src="js/config.js?v=20261201.2"></script>
+    <script src="js/portal.js?v=20261201.2"></script>
+    <script src="js/admin.js?v=20261201.2"></script>
+    <script src="js/uxui.js?v=20261201.2"></script>
   </body>
 </html>

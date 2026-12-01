@@ -68,31 +68,60 @@ body.light-mode #topbarTournamentName {
 .u408.u408-header-pos {
   width: auto;
   height: auto;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
   position: relative;
 }
 .u408.u408-header-pos .u408-w {
-  width: 36px;
-  height: 36px;
+  width: auto;
+  height: auto;
   position: relative;
+  display: inline-flex;
+  align-items: center;
 }
 .u408.u408-header-pos .u408-av {
   position: relative;
   left: auto;
   top: auto;
   margin-left: 0;
-  width: 36px;
+  width: auto;
   height: 36px;
+  padding: 0 11px 0 9px;
+  border-radius: 10px;
+  background: #06301a;
+  border: 1px solid rgba(139, 227, 58, 0.45);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   cursor: pointer;
+  overflow: visible;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+.u408.u408-header-pos .u408-av:hover {
+  background: #0a4224;
+  border-color: #8be33a;
+  transform: translateY(-1px);
+}
+.u408.u408-header-pos .u408-av svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
 }
 .u408.u408-header-pos .u408-m {
   position: absolute;
   right: 0;
   left: auto;
   top: 44px;
+  width: 244px;
   transform-origin: top right;
   z-index: 100;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+.u408.u408-header-pos .u408-m::before {
+  left: auto;
+  right: 20px;
+  margin-left: 0;
 }
 
 .u471.u471-header-pos {
@@ -196,6 +225,8 @@ body.light-mode #topbarTournamentName {
   height: auto;
   padding: 0;
   pointer-events: auto;
+  will-change: transform, opacity;
+  contain: layout style;
 }
 .u470-floating .u470-cd {
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);

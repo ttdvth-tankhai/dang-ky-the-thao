@@ -100,10 +100,11 @@
     if (uText) uText.textContent = 'ttdvth-tankhai.github.io/dang-ky-the-thao';
   }
 
-  // 6. Floating Undo Toast Logic (#470 - requestAnimationFrame shrinking SVG ring + pause on hover)
+  // 6. Floating Undo Toast Logic (#470 - Silky-smooth 60FPS SVG ring + 1Hz digit update)
   var undoRaf = 0;
   var undoLeftMs = 0;
   var undoLastNow = 0;
+  var undoLastSec = -1;
   var undoPaused = false;
   var undoCallback = null;
   var UNDO_LIFE_MS = 5000;
@@ -120,21 +121,32 @@
     cancelAnimationFrame(undoRaf);
     undoCallback = onUndo;
     undoLeftMs = UNDO_LIFE_MS;
+    undoLastSec = 5;
     undoPaused = false;
     undoLastNow = performance.now();
 
     if (label) label.textContent = msg || 'Đã xóa mục';
     if (count) count.textContent = '5';
-    if (fg) fg.style.strokeDasharray = UNDO_CIRC.toFixed(2) + ' ' + UNDO_CIRC.toFixed(2);
+    if (fg) {
+      fg.style.strokeDasharray = UNDO_CIRC.toFixed(2);
+      fg.style.strokeDashoffset = '0';
+    }
     toast.style.display = 'block';
 
     function tick(now) {
       if (toast.style.display === 'none') return;
-      if (!undoPaused) undoLeftMs -= Math.min(100, now - undoLastNow);
+      var dt = now - undoLastNow;
       undoLastNow = now;
-      var frac = Math.max(0, undoLeftMs / UNDO_LIFE_MS);
-      if (fg) fg.style.strokeDasharray = (UNDO_CIRC * frac).toFixed(2) + ' ' + UNDO_CIRC.toFixed(2);
-      if (count) count.textContent = String(Math.max(1, Math.ceil(undoLeftMs / 1000)));
+      if (!undoPaused) {
+        undoLeftMs -= Math.min(80, dt);
+        var frac = Math.max(0, undoLeftMs / UNDO_LIFE_MS);
+        if (fg) fg.style.strokeDashoffset = (UNDO_CIRC * (1 - frac)).toFixed(2);
+        var nextSec = Math.max(1, Math.ceil(undoLeftMs / 1000));
+        if (count && nextSec !== undoLastSec) {
+          undoLastSec = nextSec;
+          count.textContent = String(nextSec);
+        }
+      }
       if (undoLeftMs <= 0) {
         toast.style.display = 'none';
         undoCallback = null;
@@ -145,7 +157,7 @@
 
     if (btn) {
       btn.onpointerenter = function() { undoPaused = true; };
-      btn.onpointerleave = function() { undoPaused = false; };
+      btn.onpointerleave = function() { undoPaused = false; undoLastNow = performance.now(); };
       btn.onclick = function() {
         cancelAnimationFrame(undoRaf);
         toast.style.display = 'none';

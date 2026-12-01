@@ -58,6 +58,7 @@
         if (dotsContainer) dotsContainer.innerHTML = '';
 
         banners.forEach(function(b, idx) {
+          if (b && b.img) { var preImg = new Image(); preImg.src = b.img; }
           var slide = document.createElement('div');
           slide.id = 'heroSlide_' + idx;
           slide.className = 'hero-slide' + (idx === heroCurrentIndex ? ' active' : '');
@@ -171,10 +172,18 @@
           var minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
           var seconds = Math.floor((diff % (1000 * 60)) / 1000);
 
-          document.getElementById('cntDays').textContent = (days < 10 ? '0' : '') + days;
-          document.getElementById('cntHours').textContent = (hours < 10 ? '0' : '') + hours;
-          document.getElementById('cntMinutes').textContent = (minutes < 10 ? '0' : '') + minutes;
-          document.getElementById('cntSeconds').textContent = (seconds < 10 ? '0' : '') + seconds;
+          var dStr = (days < 10 ? '0' : '') + days;
+          var hStr = (hours < 10 ? '0' : '') + hours;
+          var mStr = (minutes < 10 ? '0' : '') + minutes;
+          var sStr = (seconds < 10 ? '0' : '') + seconds;
+          var elD = document.getElementById('cntDays');
+          var elH = document.getElementById('cntHours');
+          var elM = document.getElementById('cntMinutes');
+          var elS = document.getElementById('cntSeconds');
+          if (elD && elD.textContent !== dStr) elD.textContent = dStr;
+          if (elH && elH.textContent !== hStr) elH.textContent = hStr;
+          if (elM && elM.textContent !== mStr) elM.textContent = mStr;
+          if (elS && elS.textContent !== sStr) elS.textContent = sStr;
         }
 
         update();
