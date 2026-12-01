@@ -675,7 +675,9 @@
           localStorage.setItem('sport_portal_gh_token', token);
 
           var filePath = 'tournaments/' + slug + '.json';
-          var fileContentStr = JSON.stringify(appConfig, null, 2);
+          var safeConfig = (typeof sanitizeConfigForCloud === 'function') ? sanitizeConfigForCloud(appConfig) : JSON.parse(JSON.stringify(appConfig));
+          if (safeConfig) delete safeConfig.githubToken;
+          var fileContentStr = JSON.stringify(safeConfig, null, 2);
           var b64Content = window.btoa(unescape(encodeURIComponent(fileContentStr)));
 
           // 1. Kiểm tra xem file tournaments/{slug}.json đã có trên repo chưa (để lấy SHA nếu update)
