@@ -116,6 +116,7 @@
           saveAppConfig(appConfig);
           renderDieuLeConfigUI();
           applyConfigToUI();
+          if (typeof pushToGoogleDrive === 'function') pushToGoogleDrive('SYNC_CONFIG', { config: appConfig });
           showToast('Đã tải lên Điều lệ "' + file.name + '"!', 'success');
         };
         reader.readAsDataURL(file);
@@ -128,12 +129,14 @@
         saveAppConfig(appConfig);
         renderDieuLeConfigUI();
         applyConfigToUI();
+        if (typeof pushToGoogleDrive === 'function') pushToGoogleDrive('SYNC_CONFIG', { config: appConfig });
         if (typeof triggerUndoToast === 'function') {
           triggerUndoToast('Đã gỡ file Điều lệ giải đấu', function() {
             if (backupDieuLe) appConfig.dieuLe = backupDieuLe;
             saveAppConfig(appConfig);
             renderDieuLeConfigUI();
             applyConfigToUI();
+            if (typeof pushToGoogleDrive === 'function') pushToGoogleDrive('SYNC_CONFIG', { config: appConfig });
             showToast('Đã khôi phục Điều lệ giải!', 'success');
           });
         }
@@ -418,6 +421,7 @@
         saveAppConfig(appConfig);
         applyConfigToUI();
         initHeroSlider();
+        if (typeof pushToGoogleDrive === 'function') pushToGoogleDrive('SYNC_CONFIG', { config: appConfig });
         alert('Đã lưu thông số giải đấu và danh sách banner thành công!');
       }
 
@@ -549,6 +553,7 @@
           scriptUrlInp.value = appConfig.scriptUrl || '';
         }
 
+        renderDriveSyncStatusBadge();
         loadAdminTournamentList();
       }
 
@@ -916,6 +921,86 @@
         reader.readAsText(file, 'utf-8');
       }
 
+      function renderDriveSyncStatusBadge() {
+        var badge = document.getElementById('driveSyncStatusBadge');
+        if (!badge) return;
+        var st = window.driveSyncState || { status: 'idle' };
+        if (st.status === 'connected_v2') {
+          badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap';
+          badge.textContent = '✓ Đồng bộ 2 chiều đang bật';
+        } else if (st.status === 'legacy_v1') {
+          badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-300 whitespace-nowrap';
+          badge.textContent = '⚠ Apps Script bản cũ (cần cập nhật v2)';
+        } else if (st.status === 'checking') {
+          badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200 whitespace-nowrap';
+          badge.textContent = '⏳ Đang kết nối Drive...';
+        } else if (st.status === 'error') {
+          badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 whitespace-nowrap';
+          badge.textContent = '✕ Chưa kết nối được';
+        } else {
+          badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-zinc-100 text-zinc-600 border border-zinc-200 whitespace-nowrap';
+          badge.textContent = 'Sẵn sàng đồng bộ';
+        }
+      }
+
+      function pushFullTournamentToGoogleDrive(silent) {
+        var urlInp = document.getElementById('cfgScriptUrl');
+        if (urlInp && urlInp.value.trim()) {
+          appConfig.scriptUrl = urlInp.value.trim();
+          saveAppConfig(appConfig);
+        }
+        if (!appConfig.scriptUrl) {
+          if (!silent) showToast('Vui lòng nhập Google Apps Script Web App URL trước!', 'error');
+          return Promise.resolve({ skipped: true });
+        }
+        if (!silent) showToast('⏳ Đang đẩy toàn bộ cấu hình, lịch đấu & VĐV lên Google Drive...', 'info');
+        var regs = loadRegistrations();
+        return pushToGoogleDrive('SYNC_ALL', {
+          config: appConfig,
+          registrations: regs
+        }).then(function(res) {
+          if (!silent) {
+            if (res && res.mode === 'two_way_v2') {
+              showToast('✅ Đã đồng bộ toàn bộ giải đấu lên Google Drive & Google Sheets!', 'success');
+            } else {
+              showToast('Đã gửi dữ liệu lên Apps Script! (Nếu chưa thấy lưu cấu hình giải, hãy cập nhật mã google_apps_script.js bản v2)', 'info');
+            }
+          }
+          return res;
+        }).catch(function(err) {
+          if (!silent) showToast('❌ Lỗi đồng bộ lên Drive: ' + (err ? err.message : 'Network error'), 'error');
+        });
+      }
+
+      function pullTournamentFromGoogleDrive(silent) {
+        var urlInp = document.getElementById('cfgScriptUrl');
+        if (urlInp && urlInp.value.trim()) {
+          appConfig.scriptUrl = urlInp.value.trim();
+          saveAppConfig(appConfig);
+        }
+        if (!appConfig.scriptUrl) {
+          if (!silent) showToast('Chưa có Google Apps Script URL!', 'error');
+          return Promise.resolve({ skipped: true });
+        }
+        if (!silent) showToast('⏳ Đang tải cấu hình & danh sách mới nhất từ Google Drive...', 'info');
+        return syncFromGoogleDrive({ force: true }).then(function(res) {
+          if (!silent) {
+            if (res && res.status === 'connected_v2') {
+              if (res.changed) {
+                showToast('✅ Đã đồng bộ dữ liệu giải mới nhất từ Google Drive về máy này!', 'success');
+              } else {
+                showToast('ℹ️ Kết nối 2 chiều OK nhưng Google Drive chưa có bản lưu nào cho giải này. Hãy bấm "Đẩy Toàn Bộ Giải Lên Google Drive"!', 'info');
+              }
+            } else if (res && res.status === 'legacy_v1') {
+              showToast('⚠️ Apps Script hiện đang chạy bản cũ 1 chiều. Hãy dán code mới từ google_apps_script.js rồi Deploy bản mới!', 'error');
+            } else {
+              showToast('❌ Không thể tải dữ liệu từ Google Drive!', 'error');
+            }
+          }
+          return res;
+        });
+      }
+
       function testGoogleSheetConnection() {
         var url = document.getElementById('cfgScriptUrl') ? document.getElementById('cfgScriptUrl').value.trim() : (appConfig.scriptUrl || '');
         if (!url) {
@@ -923,36 +1008,29 @@
           document.getElementById('cfgScriptUrl').focus();
           return;
         }
+        appConfig.scriptUrl = url;
+        saveAppConfig(appConfig);
 
         var testPayload = {
-          tournamentName: appConfig.tenGiai,
-          tournamentId: appConfig.slug || 'giai-test',
-          record: {
-            id: 'TEST-' + Math.floor(100 + Math.random() * 900),
-            donVi: 'ĐƠN VỊ KIỂM TRA HỆ THỐNG',
-            sportName: 'Kiểm Tra Đồng Bộ',
-            truongDoan: 'Ban Tổ Chức',
-            sdt: appConfig.hotline || '0984.724.131',
-            ghiChu: 'Dữ liệu kiểm tra đồng bộ tự động từ BTC Portal',
-            time: formatNowVietnam(),
-            athletes: [
-              { hoTen: 'VĐV Thử Nghiệm 1', namSinh: '2000', gioiTinh: 'Nam', vaiTro: 'Đội trưởng', soAo: '10' }
-            ]
-          }
+          id: 'TEST-' + Math.floor(100 + Math.random() * 900),
+          donVi: 'ĐƠN VỊ KIỂM TRA HỆ THỐNG',
+          sportName: 'Kiểm Tra Đồng Bộ',
+          truongDoan: 'Ban Tổ Chức',
+          sdt: appConfig.hotline || '0984.724.131',
+          mauAo: 'Dữ liệu kiểm tra đồng bộ tự động từ BTC Portal',
+          time: formatNowVietnam(),
+          athletes: [
+            { name: 'VĐV Thử Nghiệm 1', yob: '2000', gender: 'Nam', event: 'Đội trưởng', jersey: '10' }
+          ]
         };
 
-        fetch(url, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(testPayload)
-        })
-        .then(function() {
-          alert('✅ ĐÃ GỬI LỆNH ĐỒNG BỘ ĐẾN GOOGLE SHEET!\nVui lòng mở trang tính Google Sheet trên Google Drive của bạn để kiểm tra dòng dữ liệu thử nghiệm.');
-        })
-        .catch(function(err) {
-          alert('❌ Lỗi khi gửi đến Google Script: ' + err.message);
-        });
+        pushToGoogleDrive('SUBMIT_REGISTRATION', { record: testPayload })
+          .then(function() {
+            alert('✅ ĐÃ GỬI LỆNH ĐỒNG BỘ ĐẾN GOOGLE SHEET!\nVui lòng mở trang tính Google Sheet trên Google Drive của bạn để kiểm tra dòng dữ liệu thử nghiệm.');
+          })
+          .catch(function(err) {
+            alert('❌ Lỗi khi gửi đến Google Script: ' + err.message);
+          });
       }
 
       function loadAdminTournamentList() {
@@ -999,7 +1077,19 @@
       function saveDriveConfig() {
         appConfig.scriptUrl = document.getElementById('cfgScriptUrl').value.trim();
         saveAppConfig(appConfig);
-        alert('Đã lưu cấu hình kết nối Google Drive thành công!');
+        if (typeof syncFromGoogleDrive === 'function') {
+          syncFromGoogleDrive({ force: false }).then(function(res) {
+            if (res && res.status === 'connected_v2') {
+              showToast('✅ Đã lưu URL & kết nối thành công đồng bộ 2 chiều Google Drive!', 'success');
+            } else if (res && res.status === 'legacy_v1') {
+              showToast('Đã lưu URL! Apps Script hiện ở bản cũ 1 chiều — hãy cập nhật mã google_apps_script.js bản v2 để bật đồng bộ 2 chiều.', 'info');
+            } else {
+              showToast('Đã lưu URL Google Drive!', 'success');
+            }
+          });
+        } else {
+          alert('Đã lưu cấu hình kết nối Google Drive thành công!');
+        }
       }
 
       function renderAdminSportsTable() {
@@ -1064,6 +1154,7 @@
           renderOngoingShowcase();
           if (typeof renderBarChart === 'function') renderBarChart();
           if (typeof renderDonutChart === 'function') renderDonutChart();
+          if (typeof pushToGoogleDrive === 'function') pushToGoogleDrive('SYNC_CONFIG', { config: appConfig });
         }
       }
 
@@ -1079,6 +1170,7 @@
         renderOngoingShowcase();
         if (typeof renderBarChart === 'function') renderBarChart();
         if (typeof renderDonutChart === 'function') renderDonutChart();
+        if (typeof pushToGoogleDrive === 'function') pushToGoogleDrive('SYNC_CONFIG', { config: appConfig });
         triggerUndoToast('Đã xóa môn "' + backupSport.name + '"', function() {
           appConfig.sports.splice(idx, 0, backupSport);
           saveAppConfig(appConfig);
@@ -1088,6 +1180,7 @@
           renderOngoingShowcase();
           if (typeof renderBarChart === 'function') renderBarChart();
           if (typeof renderDonutChart === 'function') renderDonutChart();
+          if (typeof pushToGoogleDrive === 'function') pushToGoogleDrive('SYNC_CONFIG', { config: appConfig });
           showToast('Đã khôi phục môn "' + backupSport.name + '"', 'success');
         });
       }
@@ -1265,6 +1358,7 @@
         renderOngoingShowcase();
         if (typeof renderBarChart === 'function') renderBarChart();
         if (typeof renderDonutChart === 'function') renderDonutChart();
+        if (typeof pushToGoogleDrive === 'function') pushToGoogleDrive('SYNC_CONFIG', { config: appConfig });
       }
 
       // ---------------------------------------------------------
@@ -1376,6 +1470,7 @@
           updateTopStats();
           if (typeof renderBarChart === 'function') renderBarChart();
           if (typeof renderDonutChart === 'function') renderDonutChart();
+          if (typeof pushToGoogleDrive === 'function') pushToGoogleDrive('UPDATE_STATUS', { code: code, status: 'APPROVED', record: r });
           showToast('Đã duyệt hồ sơ ' + code + '!', 'success');
         }
       }
@@ -1388,6 +1483,7 @@
           saveRegistrations(regs);
           renderAdminDataTable();
           updateTopStats();
+          if (typeof pushToGoogleDrive === 'function') pushToGoogleDrive('UPDATE_STATUS', { code: code, status: 'PENDING', record: r });
         }
       }
 
@@ -1410,6 +1506,7 @@
               updateTopStats();
               if (typeof renderBarChart === 'function') renderBarChart();
               if (typeof renderDonutChart === 'function') renderDonutChart();
+              if (typeof pushToGoogleDrive === 'function') pushToGoogleDrive('UPDATE_STATUS', { code: code, status: 'REJECTED', rejectReason: r.rejectReason, record: r });
               showToast('Đã ghi nhận từ chối hồ sơ ' + code, 'info');
             }
           }
@@ -1428,6 +1525,7 @@
         renderSportsGrid(currentCategory);
         if (typeof renderBarChart === 'function') renderBarChart();
         if (typeof renderDonutChart === 'function') renderDonutChart();
+        if (typeof pushToGoogleDrive === 'function') pushToGoogleDrive('UPDATE_STATUS', { code: code, deleted: true });
         triggerUndoToast('Đã xóa hồ sơ ' + code + ' (' + backupReg.donVi + ')', function() {
           var cur = loadRegistrations();
           cur.splice(idx, 0, backupReg);
@@ -1437,6 +1535,7 @@
           renderSportsGrid(currentCategory);
           if (typeof renderBarChart === 'function') renderBarChart();
           if (typeof renderDonutChart === 'function') renderDonutChart();
+          if (typeof pushToGoogleDrive === 'function') pushToGoogleDrive('SUBMIT_REGISTRATION', { record: backupReg });
           showToast('Đã hoàn tác hồ sơ ' + code, 'success');
         });
       }
@@ -3748,6 +3847,7 @@
         // Lưu vào cấu hình hệ thống
         saveAppConfig(appConfig);
         renderOngoingShowcase();
+        if (typeof pushToGoogleDrive === 'function') pushToGoogleDrive('SYNC_CONFIG', { config: appConfig });
 
         // Cập nhật lại sơ đồ nhánh ở dưới
         var branchContent = document.getElementById('adminKnockoutBranchContent');
@@ -4090,6 +4190,7 @@
 
         saveRegistrations(regs);
         saveAppConfig(appConfig);
+        if (typeof pushToGoogleDrive === 'function') pushToGoogleDrive('SYNC_ALL', { config: appConfig, registrations: regs });
 
         updateTopStats();
         renderAdminDataTable();
@@ -4187,6 +4288,7 @@
 
         saveRegistrations(regs);
         saveAppConfig(appConfig);
+        if (typeof pushToGoogleDrive === 'function') pushToGoogleDrive('SYNC_ALL', { config: appConfig, registrations: regs });
 
         updateTopStats();
         renderAdminDataTable();
@@ -4993,5 +5095,8 @@
         loadAppConfig(function() {
           applyConfigToUI();
           loadAdminTournamentList();
+          if (typeof syncFromGoogleDrive === 'function') {
+            syncFromGoogleDrive({ silent: true });
+          }
         });
       });

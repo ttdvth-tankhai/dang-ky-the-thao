@@ -71,7 +71,7 @@
       };
     </script>
 
-    <link rel="stylesheet" href="css/styles.css?v=20261201.3" />
+    <link rel="stylesheet" href="css/styles.css?v=20261201.4" />
     <style id="nd30PrintCssBlock">
       /* CHUẨN THỂ THỨC VĂN BẢN HÀNH CHÍNH NGHỊ ĐỊNH 30/2020/NĐ-CP */
       .nd30-doc {
@@ -414,7 +414,7 @@
         color: #334155;
       }
     </style>
-    <link rel="stylesheet" href="css/uxui.css?v=20261201.3" />
+    <link rel="stylesheet" href="css/uxui.css?v=20261201.4" />
   </head>
   <body class="bg-[#f8faf8] text-[#0e1f14] min-h-screen flex flex-col antialiased selection:bg-[#ea580c] selection:text-white">
     <!-- 1. TOP NAVBAR (Cổng Thể Thao Đồng Nai Theme) -->
@@ -2472,13 +2472,16 @@
               </div>
             </div>
 
-            <!-- PHẦN 3: KẾT NỐI GOOGLE DRIVE & GOOGLE SHEETS -->
+            <!-- PHẦN 3: KẾT NỐI GOOGLE DRIVE & GOOGLE SHEETS (ĐỒNG BỘ 2 CHIỀU) -->
             <div class="p-4 rounded-[10px] bg-white border border-zinc-200 shadow-sm space-y-3">
-              <div class="border-b border-zinc-100 pb-2">
-                <h5 class="font-bold text-xs text-zinc-900 flex items-center gap-1.5">
-                  <span>📊 3. Kết Nối Google Drive & Google Sheets Tự Động</span>
-                </h5>
-                <p class="text-[11px] text-zinc-500">Mỗi khi có đoàn gửi hồ sơ, hệ thống sẽ tự động gửi kèm Tên Giải & Mã Giải để ghi đúng Sheet trên Google Drive.</p>
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-100 pb-2">
+                <div>
+                  <h5 class="font-bold text-xs text-zinc-900 flex items-center gap-1.5">
+                    <span>📊 3. Đồng Bộ 2 Chiều Với Google Drive & Google Sheets</span>
+                  </h5>
+                  <p class="text-[11px] text-zinc-500">Lưu toàn bộ cấu hình giải, điều lệ, lịch thi đấu, kết quả và hồ sơ VĐV lên Google Drive để mọi thiết bị mở lên đều giống nhau.</p>
+                </div>
+                <span id="driveSyncStatusBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-zinc-100 text-zinc-600 border border-zinc-200 whitespace-nowrap">Chưa kiểm tra</span>
               </div>
 
               <div>
@@ -2489,25 +2492,40 @@
                   placeholder="https://script.google.com/macros/s/.../exec"
                   class="w-full px-3 py-2 rounded-[8px] border border-zinc-300 font-mono text-xs"
                 />
-                <p class="text-[11px] text-zinc-400 mt-1">Dán URL sau khi đã triển khai Web App từ file <code class="font-mono text-zinc-600">google_apps_script.js</code>.</p>
+                <p class="text-[11px] text-zinc-500 mt-1">Đã gắn sẵn URL đồng bộ của bạn. Để bật đầy đủ đồng bộ 2 chiều, hãy dán code mới trong <code class="font-mono text-zinc-700">google_apps_script.js</code> vào Apps Script → <strong>Quản lý các bản triển khai → Sửa → Phiên bản mới → Triển khai</strong> (giữ nguyên URL cũ).</p>
               </div>
 
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-zinc-100">
+              <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-zinc-100">
+                <button
+                  type="button"
+                  onclick="pushFullTournamentToGoogleDrive(false)"
+                  class="px-3.5 py-1.5 rounded-[8px] bg-[#06301a] hover:bg-[#0a4224] text-[#8be33a] font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer shadow-subtle"
+                >
+                  <span>☁️ Đẩy Toàn Bộ Giải Lên Google Drive</span>
+                </button>
+
+                <button
+                  type="button"
+                  onclick="pullTournamentFromGoogleDrive(false)"
+                  class="px-3 py-1.5 rounded-[8px] bg-emerald-50 hover:bg-emerald-100 text-[#06301a] border border-emerald-300 font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <span>🔄 Tải Dữ Liệu Từ Google Drive Về</span>
+                </button>
+
                 <button
                   type="button"
                   onclick="testGoogleSheetConnection()"
-                  class="px-3 py-1.5 rounded-[6px] bg-zinc-100 hover:bg-zinc-200 text-zinc-800 font-medium text-xs flex items-center justify-center gap-1.5 cursor-pointer w-full sm:w-auto"
+                  class="px-3 py-1.5 rounded-[8px] bg-zinc-100 hover:bg-zinc-200 text-zinc-800 font-medium text-xs flex items-center justify-center gap-1.5 cursor-pointer"
                 >
-                  <svg class="w-3.5 h-3.5 text-zinc-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/></svg>
-                  <span>Gửi Thử 1 Dòng Mẫu Lên Google Sheet</span>
+                  <span>🧪 Gửi Thử 1 Dòng Mẫu</span>
                 </button>
 
                 <button
                   type="button"
                   onclick="saveDriveConfig()"
-                  class="ui-button-accent text-xs h-8 px-4 w-full sm:w-auto justify-center font-bold"
+                  class="ui-button-accent text-xs h-8 px-4 justify-center font-bold ml-auto"
                 >
-                  Lưu Cấu Hình Kết Nối
+                  Lưu & Kiểm Tra Kết Nối
                 </button>
               </div>
             </div>
@@ -3309,10 +3327,10 @@ Cách 3: Copy từ file Excel / Google Sheets rồi dán thẳng vào ô này."
 <!-- LUCIAN UX/UI 13 INTEGRATED COMPONENT SYSTEMS (SCRIPT BLOCK) -->
 
     <!-- Modular JavaScript Suite -->
-    <script src="js/rules.js?v=20261201.3"></script>
-    <script src="js/config.js?v=20261201.3"></script>
-    <script src="js/portal.js?v=20261201.3"></script>
-    <script src="js/admin.js?v=20261201.3"></script>
-    <script src="js/uxui.js?v=20261201.3"></script>
+    <script src="js/rules.js?v=20261201.4"></script>
+    <script src="js/config.js?v=20261201.4"></script>
+    <script src="js/portal.js?v=20261201.4"></script>
+    <script src="js/admin.js?v=20261201.4"></script>
+    <script src="js/uxui.js?v=20261201.4"></script>
   </body>
 </html>

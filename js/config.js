@@ -288,6 +288,7 @@
          ---------------------------------------------------- */
       var STORAGE_KEY_CONFIG = 'sport_portal_config_v19';
       var STORAGE_KEY_REGS = 'sport_portal_registrations_v17';
+      var DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbylRRa7eUaaVf4qBTh87fS-44zeW2KpZVHUwDuRcr6G-zZiLJgvU8eXX2elUjSmVikyFA/exec';
 
       var DEFAULT_CONFIG = {
         "id": "giai-vo-co-truyen-tan-khai-2026",
@@ -298,7 +299,7 @@
         "diaDiem": "Đình Thần Tân Khai, KP. Tân Minh & Sân Cỏ QT",
         "hanChot": "2026-12-15T23:59",
         "hotline": "0984.724.131",
-        "scriptUrl": "",
+        "scriptUrl": DEFAULT_SCRIPT_URL,
         "githubRepo": "",
         "githubBranch": "main",
         "githubToken": "",
@@ -710,6 +711,7 @@
 
       function normalizeConfigAssets(cfg) {
         if (!cfg) return cfg;
+        if (!cfg.scriptUrl) cfg.scriptUrl = DEFAULT_SCRIPT_URL;
         if (Array.isArray(cfg.banners)) {
           var fallbackBanners = [
             'assets/images/hero_banner_sports_arena_1796098503013.jpg',
@@ -843,4 +845,146 @@
 
       function saveRegistrations(list) {
         localStorage.setItem(STORAGE_KEY_REGS, JSON.stringify(list));
+      }
+
+      window.driveSyncState = { status: 'idle', updatedAt: '', tournaments: [], message: '' };
+
+      function sanitizeConfigForCloud(cfg) {
+        if (!cfg) return null;
+        var clone = JSON.parse(JSON.stringify(cfg));
+        delete clone.githubToken;
+        return clone;
+      }
+
+      function refreshPortalAfterCloudSync() {
+        try {
+          if (typeof applyConfigToUI === 'function') applyConfigToUI();
+          if (typeof renderAdminBanners === 'function') renderAdminBanners();
+          if (typeof renderAdminSportsTable === 'function') renderAdminSportsTable();
+          if (typeof renderAdminDataTable === 'function') renderAdminDataTable();
+          if (typeof renderDriveSyncStatusBadge === 'function') renderDriveSyncStatusBadge();
+          if (typeof renderDieuLeConfigUI === 'function') renderDieuLeConfigUI();
+        } catch (err) {
+          console.warn('Refresh UI after Drive sync:', err);
+        }
+      }
+
+      function pushToGoogleDrive(action, extraPayload) {
+        var url = (appConfig && appConfig.scriptUrl) ? appConfig.scriptUrl.trim() : DEFAULT_SCRIPT_URL;
+        if (!url || !url.startsWith('http')) return Promise.resolve({ skipped: true });
+
+        var slug = (appConfig && (appConfig.slug || appConfig.id)) || getUrlTournamentSlug() || 'giai-phong-trao-2026';
+        var payload = Object.assign({
+          action: action || 'SYNC_ALL',
+          slug: slug,
+          tournamentId: slug,
+          tournamentName: (appConfig && appConfig.tenGiai) ? appConfig.tenGiai : 'GIẢI THỂ THAO'
+        }, extraPayload || {});
+
+        if (payload.config) {
+          payload.config = sanitizeConfigForCloud(payload.config);
+        }
+
+        var bodyStr = JSON.stringify(payload);
+        return fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: bodyStr
+        }).then(function(res) {
+          return res.text().then(function(txt) {
+            try {
+              var parsed = JSON.parse(txt);
+              if (parsed && parsed.updatedAt) {
+                window.driveSyncState.status = parsed.mode === 'two_way_v2' ? 'connected_v2' : 'legacy_v1';
+                window.driveSyncState.updatedAt = parsed.updatedAt;
+                if (typeof renderDriveSyncStatusBadge === 'function') renderDriveSyncStatusBadge();
+              }
+              return parsed;
+            } catch (e) {
+              return { success: res.ok, raw: txt };
+            }
+          });
+        }).catch(function() {
+          // Fallback no-cors nếu trình duyệt chặn đọc response chuyển hướng POST từ Apps Script
+          return fetch(url, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: bodyStr
+          }).then(function() {
+            return { success: true, opaque: true };
+          });
+        });
+      }
+
+      function syncFromGoogleDrive(options) {
+        options = options || {};
+        var url = (appConfig && appConfig.scriptUrl) ? appConfig.scriptUrl.trim() : DEFAULT_SCRIPT_URL;
+        if (!url || !url.startsWith('http')) return Promise.resolve({ skipped: true });
+
+        var slug = options.slug || getUrlTournamentSlug() || (appConfig && (appConfig.slug || appConfig.id)) || '';
+        var sep = url.indexOf('?') === -1 ? '?' : '&';
+        var reqUrl = url + sep + 'action=loadState' + (slug ? '&slug=' + encodeURIComponent(slug) : '') + '&_t=' + Date.now();
+
+        window.driveSyncState.status = 'checking';
+        if (typeof renderDriveSyncStatusBadge === 'function') renderDriveSyncStatusBadge();
+
+        return fetch(reqUrl, { method: 'GET', redirect: 'follow' })
+          .then(function(res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+          })
+          .then(function(data) {
+            if (!data || data.mode !== 'two_way_v2') {
+              window.driveSyncState = {
+                status: 'legacy_v1',
+                updatedAt: '',
+                tournaments: [],
+                message: 'Link Apps Script đang dùng mã cũ 1 chiều. Hãy cập nhật mã mới trong google_apps_script.js để bật đồng bộ 2 chiều.'
+              };
+              if (typeof renderDriveSyncStatusBadge === 'function') renderDriveSyncStatusBadge();
+              return { status: 'legacy_v1', data: data };
+            }
+
+            window.driveSyncState = {
+              status: 'connected_v2',
+              updatedAt: data.updatedAt || '',
+              tournaments: Array.isArray(data.tournaments) ? data.tournaments : [],
+              message: 'Đã kết nối đồng bộ 2 chiều với Google Drive'
+            };
+
+            var changed = false;
+            if (data.config && typeof data.config === 'object') {
+              var preservedToken = (appConfig && appConfig.githubToken) || localStorage.getItem('sport_portal_gh_token') || '';
+              var preservedRepo = (appConfig && appConfig.githubRepo) || localStorage.getItem('sport_portal_gh_repo') || '';
+              appConfig = normalizeConfigAssets(data.config);
+              if (preservedToken && !appConfig.githubToken) appConfig.githubToken = preservedToken;
+              if (preservedRepo && !appConfig.githubRepo) appConfig.githubRepo = preservedRepo;
+              saveAppConfig(appConfig);
+              changed = true;
+            }
+            if (Array.isArray(data.registrations)) {
+              saveRegistrations(data.registrations);
+              changed = true;
+            }
+
+            if (changed || options.force) {
+              refreshPortalAfterCloudSync();
+            } else if (typeof renderDriveSyncStatusBadge === 'function') {
+              renderDriveSyncStatusBadge();
+            }
+
+            if (options.onDone) options.onDone(data);
+            return { status: 'connected_v2', changed: changed, data: data };
+          })
+          .catch(function(err) {
+            window.driveSyncState = {
+              status: 'error',
+              updatedAt: '',
+              tournaments: [],
+              message: err ? err.message : 'Không thể kết nối Google Drive'
+            };
+            if (typeof renderDriveSyncStatusBadge === 'function') renderDriveSyncStatusBadge();
+            return { status: 'error', error: err };
+          });
       }

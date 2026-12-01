@@ -1909,21 +1909,10 @@
         regs.unshift(newRecord);
         saveRegistrations(regs);
 
-        if (appConfig.scriptUrl && appConfig.scriptUrl.startsWith('http')) {
-          try {
-            fetch(appConfig.scriptUrl, {
-              method: 'POST',
-              mode: 'no-cors',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                tournamentId: appConfig.slug || appConfig.id || 'giai-the-thao',
-                tournamentName: appConfig.tenGiai,
-                record: newRecord
-              })
-            });
-          } catch(e) {
+        if (typeof pushToGoogleDrive === 'function') {
+          pushToGoogleDrive('SUBMIT_REGISTRATION', { record: newRecord }).catch(function(e) {
             console.log('Sync to Google Drive failed:', e);
-          }
+          });
         }
 
         document.getElementById('receiptTournamentTitle').textContent = appConfig.tenGiai;
