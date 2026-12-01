@@ -1,0 +1,431 @@
+{
+  "tenGiai": "GIẢI BÓNG ĐÁ \"VĂN HÓA - ĐOÀN KẾT\" LẦN THỨ I 2026",
+  "chuDe": "CỔNG TIẾP NHẬN HỒ SƠ ĐĂNG KÝ VẬN ĐỘNG VIÊN TRỰC TUYẾN",
+  "ngayKhaiMac": "07h30 • 21/12/2026",
+  "diaDiem": "SÂN CỎ NHÂN TẠO QT",
+  "hanChot": "2026-12-20T23:59",
+  "hotline": "0984.724.131",
+  "scriptUrl": "",
+  "banners": [
+    {
+      "id": "b1",
+      "title": "GIẢI BÓNG ĐÁ \"VĂN HÓA - ĐOÀN KẾT\" LẦN THỨ I 2026",
+      "subtitle": "SÔI ĐỘNG - ĐOÀN KẾT - TRUNG THỰC - CAO THƯỢNG",
+      "img": "/src/assets/images/hero_banner_sports_arena_1796098503013.jpg"
+    },
+    {
+      "id": "b2",
+      "title": "HỘI THAO THANH NIÊN - TRẺ KHỎE TIÊN PHONG",
+      "subtitle": "TRANH TÀI CÁC MÔN THỂ THAO ĐỈNH CAO VÀ NÂNG CAO THỂ LỰC",
+      "img": "/src/assets/images/vovinam_viet_vo_dao_1796098500777.jpg"
+    },
+    {
+      "id": "b3",
+      "title": "BÓNG CHUYỀN & BÓNG ĐÁ - HÀNH TRÌNH TỎA SÁNG",
+      "subtitle": "CHÀO ĐÓN CÁC ĐỘI BÓNG VÀ VẬN ĐỘNG VIÊN XUẤT SẮC",
+      "img": "/src/assets/images/bong_da_mini_san_5_1796098496865.jpg"
+    }
+  ],
+  "scheduleData": {
+    "Sân 1": {
+      "clusterName": "Sân 1",
+      "groupsCount": 1,
+      "format": "ROUND_ROBIN_KNOCKOUT",
+      "advanceRule": "TOP_2",
+      "groups": {
+        "A": {
+          "title": "Bảng A",
+          "matchCount": "6 trận",
+          "teams": [
+            {
+              "stt": "1",
+              "code": "A1",
+              "name": "Tân Minh",
+              "points": "0đ"
+            },
+            {
+              "stt": "2",
+              "code": "A2",
+              "name": "Tân Hiệp",
+              "points": "0đ"
+            },
+            {
+              "stt": "3",
+              "code": "A3",
+              "name": "Tàu Ô",
+              "points": "0đ"
+            },
+            {
+              "stt": "4",
+              "code": "A4",
+              "name": "Đồng Tâm",
+              "points": "0đ"
+            }
+          ],
+          "matches": [
+            {
+              "id": "M1",
+              "time": "07:30",
+              "team1": "Tân Minh",
+              "team2": "Đồng Tâm",
+              "score": "",
+              "venue": "Sân 1",
+              "status": "SCHEDULED"
+            },
+            {
+              "id": "M2",
+              "time": "08:20",
+              "team1": "Tân Hiệp",
+              "team2": "Tàu Ô",
+              "score": "",
+              "venue": "Sân 1",
+              "status": "SCHEDULED"
+            },
+            {
+              "id": "M3",
+              "time": "09:10",
+              "team1": "Tân Minh",
+              "team2": "Tàu Ô",
+              "score": "",
+              "venue": "Sân 1",
+              "status": "SCHEDULED"
+            },
+            {
+              "id": "M4",
+              "time": "10:00",
+              "team1": "Đồng Tâm",
+              "team2": "Tân Hiệp",
+              "score": "",
+              "venue": "Sân 1",
+              "status": "SCHEDULED"
+            },
+            {
+              "id": "M5",
+              "time": "10:50",
+              "team1": "Tân Minh",
+              "team2": "Tân Hiệp",
+              "score": "",
+              "venue": "Sân 1",
+              "status": "SCHEDULED"
+            },
+            {
+              "id": "M6",
+              "time": "11:40",
+              "team1": "Tàu Ô",
+              "team2": "Đồng Tâm",
+              "score": "",
+              "venue": "Sân 1",
+              "status": "SCHEDULED"
+            }
+          ],
+          "timeConfig": {
+            "startAm": "07:30",
+            "matchesAm": 3,
+            "startPm": "14:00",
+            "duration": 40,
+            "breakMin": 10
+          }
+        }
+      },
+      "semiFinal1": {
+        "title": "Bán kết 1 • Trận 60",
+        "time": "CN 22/11 • 07:00",
+        "venue": "Sân 1",
+        "teams": "Nhất Bảng A — Nhì Bảng B",
+        "score": ""
+      },
+      "semiFinal2": {
+        "title": "Bán kết 2 • Trận 61",
+        "time": "CN 22/11 • 07:00",
+        "venue": "Sân 1",
+        "teams": "Nhất Bảng B — Nhì Bảng A",
+        "score": ""
+      },
+      "thirdPlace": {
+        "title": "Tranh Hạng Ba • Trận 62",
+        "time": "CN 22/11 • 09:00",
+        "venue": "Sân 1",
+        "teams": "Thua Bán kết 1 — Thua Bán kết 2",
+        "score": ""
+      },
+      "finals": {
+        "title": "Vòng chung kết",
+        "time": "CN 22/11 • 10:00",
+        "venue": "Sân 1",
+        "qualified": "Thắng Bán kết 1 — Thắng Bán kết 2",
+        "score": ""
+      },
+      "venueDetail": {
+        "name": "Sân 1 - Sân Cỏ Nhân Tạo QT",
+        "address": "SÂN CỎ NHÂN TẠO QT"
+      }
+    },
+    "Sân 2": {
+      "clusterName": "Sân 2",
+      "groupsCount": 1,
+      "format": "ROUND_ROBIN_KNOCKOUT",
+      "advanceRule": "TOP_2",
+      "groups": {
+        "B": {
+          "title": "Bảng B",
+          "matchCount": "3 trận",
+          "teams": [
+            {
+              "stt": "1",
+              "code": "B1",
+              "name": "Đội B1",
+              "points": "0đ"
+            },
+            {
+              "stt": "2",
+              "code": "B2",
+              "name": "Đội B2",
+              "points": "0đ"
+            },
+            {
+              "stt": "3",
+              "code": "B3",
+              "name": "Đội B3",
+              "points": "0đ"
+            }
+          ],
+          "matches": [
+            {
+              "id": "M1",
+              "time": "07:30",
+              "team1": "Đội B1",
+              "team2": "Đội B2",
+              "score": "",
+              "venue": "Sân 2",
+              "status": "SCHEDULED"
+            },
+            {
+              "id": "M2",
+              "time": "08:20",
+              "team1": "Đội B2",
+              "team2": "Đội B3",
+              "score": "",
+              "venue": "Sân 2",
+              "status": "SCHEDULED"
+            },
+            {
+              "id": "M3",
+              "time": "09:10",
+              "team1": "Đội B3",
+              "team2": "Đội B1",
+              "score": "",
+              "venue": "Sân 2",
+              "status": "SCHEDULED"
+            }
+          ],
+          "timeConfig": {
+            "startAm": "07:30",
+            "matchesAm": 3,
+            "startPm": "14:00",
+            "duration": 40,
+            "breakMin": 10
+          }
+        }
+      },
+      "semiFinal1": {
+        "title": "Bán kết 1 • Trận 30",
+        "time": "CN 22/11 • 07:00",
+        "venue": "Sân 2",
+        "teams": "Nhất Bảng B — Nhì Bảng A",
+        "score": ""
+      },
+      "semiFinal2": {
+        "title": "Bán kết 2 • Trận 31",
+        "time": "CN 22/11 • 07:00",
+        "venue": "Sân 2",
+        "teams": "Nhất Bảng A — Nhì Bảng B",
+        "score": ""
+      },
+      "thirdPlace": {
+        "title": "Tranh Hạng Ba • Trận 32",
+        "time": "CN 22/11 • 09:00",
+        "venue": "Sân 2",
+        "teams": "Thua Bán kết 1 — Thua Bán kết 2",
+        "score": ""
+      },
+      "finals": {
+        "title": "Vòng chung kết",
+        "time": "CN 22/11 • 10:00",
+        "venue": "Sân 2",
+        "qualified": "Thắng Bán kết 1 — Thắng Bán kết 2",
+        "score": ""
+      },
+      "venueDetail": {
+        "name": "Sân 2 - Sân Cỏ Nhân Tạo QT",
+        "address": "SÂN CỎ NHÂN TẠO QT"
+      }
+    },
+    "Sân 3": {
+      "clusterName": "Sân 3",
+      "groupsCount": 1,
+      "format": "ROUND_ROBIN_KNOCKOUT",
+      "advanceRule": "TOP_2",
+      "groups": {
+        "C": {
+          "title": "Bảng C",
+          "matchCount": "3 trận",
+          "teams": [
+            {
+              "stt": "1",
+              "code": "C1",
+              "name": "Đồng Nơ",
+              "points": "0đ"
+            },
+            {
+              "stt": "2",
+              "code": "C2",
+              "name": "Tân Bình",
+              "points": "0đ"
+            },
+            {
+              "stt": "3",
+              "code": "C3",
+              "name": "Hiệp Thành",
+              "points": "0đ"
+            }
+          ],
+          "matches": [
+            {
+              "id": "M1",
+              "time": "07:30",
+              "team1": "Tân Bình",
+              "team2": "Hiệp Thành",
+              "score": "",
+              "venue": "Sân 3",
+              "status": "SCHEDULED"
+            },
+            {
+              "id": "M2",
+              "time": "08:20",
+              "team1": "Đồng Nơ",
+              "team2": "Hiệp Thành",
+              "score": "",
+              "venue": "Sân 3",
+              "status": "SCHEDULED"
+            },
+            {
+              "id": "M3",
+              "time": "09:10",
+              "team1": "Đồng Nơ",
+              "team2": "Tân Bình",
+              "score": "",
+              "venue": "Sân 3",
+              "status": "SCHEDULED"
+            }
+          ],
+          "timeConfig": {
+            "startAm": "07:30",
+            "matchesAm": 3,
+            "startPm": "14:00",
+            "duration": 40,
+            "breakMin": 10
+          }
+        }
+      },
+      "semiFinal1": {
+        "title": "Bán kết 1 • Trận 15",
+        "time": "CN 22/11 • 07:00",
+        "venue": "Sân 3",
+        "teams": "Nhất Bảng C — Nhì Bảng D",
+        "score": ""
+      },
+      "semiFinal2": {
+        "title": "Bán kết 2 • Trận 16",
+        "time": "CN 22/11 • 07:00",
+        "venue": "Sân 3",
+        "teams": "Nhất Bảng D — Nhì Bảng C",
+        "score": ""
+      },
+      "thirdPlace": {
+        "title": "Tranh Hạng Ba • Trận 17",
+        "time": "CN 22/11 • 09:00",
+        "venue": "Sân 3",
+        "teams": "Thua Bán kết 1 — Thua Bán kết 2",
+        "score": ""
+      },
+      "finals": {
+        "title": "Vòng chung kết",
+        "time": "CN 22/11 • 10:00",
+        "venue": "Sân 3",
+        "qualified": "Thắng Bán kết 1 — Thắng Bán kết 2",
+        "score": ""
+      },
+      "venueDetail": {
+        "name": "Sân 3 - Sân Cỏ Nhân Tạo QT",
+        "address": "SÂN CỎ NHÂN TẠO QT"
+      }
+    }
+  },
+  "sports": [
+    {
+      "id": "BONG_DA_5",
+      "status": "OPEN",
+      "name": "Bóng Đá Mini Sân 5",
+      "iconCode": "SOCCER",
+      "cat": "BONG",
+      "schema": "FOOTBALL",
+      "minVdv": 5,
+      "maxVdv": 14,
+      "quota": 16,
+      "desc": "Thi đấu sân cỏ nhân tạo 5 người. Đội hình chính thức 5 cầu thủ + tối đa 9 dự bị."
+    },
+    {
+      "id": "VO_CO_TRUYEN",
+      "status": "OPEN",
+      "name": "Võ Cổ Truyền Việt Nam (Đối Kháng & Quyền Binh Khí)",
+      "iconCode": "MARTIAL_ARTS",
+      "cat": "VO_THUAT",
+      "schema": "MARTIAL_ARTS",
+      "minVdv": 1,
+      "maxVdv": 35,
+      "quota": 32,
+      "desc": "Giải Võ thuật cổ truyền thanh thiếu niên phường Tân Khai 2026 (21 nội dung): Đối kháng (2009–2012), Quyền quy định, Quyền tự chọn & Đối luyện - Đồng đội (2009–2020) tại Đình Thần Tân Khai, KP. Tân Minh."
+    },
+    {
+      "id": "TAEKWONDO",
+      "status": "OPEN",
+      "name": "Taekwondo (Đối Kháng & Poomsae Quyền)",
+      "iconCode": "MARTIAL_ARTS",
+      "cat": "VO_THUAT",
+      "schema": "MARTIAL_ARTS",
+      "minVdv": 1,
+      "maxVdv": 30,
+      "quota": 32,
+      "desc": "Thi đấu Đối kháng các hạng cân (Nam/Nữ) và thi đấu Quyền tiêu chuẩn Poomsae (Cá nhân, Đôi, Đồng đội)."
+    },
+    {
+      "id": "VOVINAM",
+      "status": "OPEN",
+      "name": "Vovinam - Việt Võ Đạo",
+      "iconCode": "MARTIAL_ARTS",
+      "cat": "VO_THUAT",
+      "schema": "MARTIAL_ARTS",
+      "minVdv": 1,
+      "maxVdv": 30,
+      "quota": 32,
+      "desc": "Thi đấu Đối kháng các hạng cân và Hội diễn Quyền, Song luyện, Đa luyện vũ khí, Đòn chân tấn công."
+    },
+    {
+      "id": "KARATE",
+      "status": "OPEN",
+      "name": "Karate (Kumite & Kata)",
+      "iconCode": "MARTIAL_ARTS",
+      "cat": "VO_THUAT",
+      "schema": "MARTIAL_ARTS",
+      "minVdv": 1,
+      "maxVdv": 30,
+      "quota": 32,
+      "desc": "Thi đấu Kumite (Đối kháng cá nhân & đồng đội theo hạng cân) và Kata (Quyền cá nhân & đồng đội)."
+    }
+  ],
+  "id": "giai-phong-trao-2026",
+  "slug": "giai-phong-trao-2026",
+  "githubRepo": "",
+  "githubBranch": "main",
+  "githubToken": ""
+}
